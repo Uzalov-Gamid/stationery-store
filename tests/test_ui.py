@@ -13,7 +13,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
-from main import open_windows
+from main import close_windows, open_windows
 from client import local_service
 
 
@@ -40,9 +40,9 @@ class WindowTestCase(unittest.TestCase):
         self.windows = [engine.rootObjects()[0] for engine in self.engines]
         self.shop = self.shops[0]
         self.window = self.windows[0]
+        self.addCleanup(close_windows, self.shops, self.engines)
         for window in self.windows:
-            self.addCleanup(window.close)
-            window.resize(570 if self.pair else 1060, 780)
+            window.resize(390, 780)
             self.assertTrue(QTest.qWaitForWindowExposed(window))
         self.until(lambda: len(self.shop.products) == 6)
 
@@ -84,7 +84,7 @@ class ShopWindowTests(WindowTestCase):
         self.assertIn("add-1", self.controls())
         self.assertIn("add-2", self.controls())
 
-    def test_purchase_and_packing(self):
+    def test_buyer_can_order_but_cannot_pack(self):
         self.click("add-1")
         self.click("increase-1")
         self.click("add-2")
@@ -95,10 +95,73 @@ class ShopWindowTests(WindowTestCase):
         self.until(lambda: self.window.property("page") == 2 and self.shop.orders)
         self.assertEqual(self.shop.count, 0)
         self.assertEqual(self.window.property("page"), 2)
-        self.click("page-3")
-        self.click("pack-1")
-        self.click("page-2")
-        self.until(lambda: self.shop.orders[0]["packed"])
+        self.assertNotIn("page-3", self.controls())
+        self.assertNotIn("pack-1", self.controls())
+        self.assertIsNone(self.shop.staff)
+        self.shop.visit(3)
+        self.assertEqual(self.shop.page, 2)
+        self.assertFalse(self.shop.orders[0]["packed"])
+
+    def test_favorite_and_local_profile(self):
+        self.click("favorite-1")
+        self.assertEqual(self.shop.profile.favorites, [1])
+        self.click("page-4")
+        self.assertIn("add-1", self.controls())
+        self.assertNotIn("add-2", self.controls())
+        self.click("profile")
+        self.controls()["customer-name"].setProperty("text", "  Ирина  ")
+        self.click("save-profile")
+        self.assertEqual(self.shop.profile.displayName, "Ирина")
+        self.click("back-profile")
+        self.assertEqual(self.window.property("page"), 4)
+        self.assertEqual(self.controls()["profile"].property("text"), "И")
+        self.click("favorite-1")
+        self.assertEqual(self.shop.profile.favorites, [])
+        self.click("reset-filters")
+        self.assertEqual(self.window.property("page"), 0)
+
+    def test_product_sheet_to_cart(self):
+        self.click("details-2")
+        self.until(lambda: "detail-add-2" in self.controls())
+        self.click("detail-favorite")
+        self.click("detail-add-2")
+        self.click("detail-cart")
+        self.assertEqual(self.window.property("page"), 1)
+        self.assertEqual(self.shop.profile.favorites, [2])
+        self.assertEqual(self.shop.total, "35 ₽")
+
+    def test_phone_viewport_and_fixed_navigation(self):
+        for width, height in [(340, 580), (360, 720), (390, 844), (430, 900)]:
+            with self.subTest(width=width):
+                self.window.resize(width, height)
+                QTest.qWait(40)
+                items = self.controls()
+                self.assertEqual(items["mobile-viewport"].width(), width)
+                scroll = items["scroll"]
+                nav = items["cart"]
+                first = nav.mapToScene(QPointF(0, 0)).y()
+                self.assertEqual(first, height - nav.height())
+                scroll.setProperty("contentY", scroll.property("contentHeight") - scroll.height())
+                QTest.qWait(30)
+                self.assertEqual(first, nav.mapToScene(QPointF(0, 0)).y())
+                self.assertLessEqual(items["add-6"].mapToScene(QPointF(0, 48)).y(), first)
+                self.click("add-6")
+                self.assertEqual(self.shop.count, 1)
+                self.click("cart")
+                self.assertEqual(scroll.property("contentY"), 0)
+                self.click("decrease-6")
+                self.assertEqual(self.shop.count, 0)
+                self.click("browse-cart")
+
+    def test_sold_out_product_has_no_add_button(self):
+        self.shop.catalog[1]["stock"] = 0
+        self.shop.changed.emit()
+        self.until(lambda: "add-1" not in self.controls())
+        QTest.qWait(35)
+        self.click("details-1")
+        self.assertFalse(self.controls()["detail-add-1"].isEnabled())
+        self.assertEqual(self.shop.count, 0)
+        self.click("close-detail")
 
     def test_compact_cart(self):
         self.window.resize(390, 780)

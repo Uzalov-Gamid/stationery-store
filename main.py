@@ -8,12 +8,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from PySide6.QtCore import QObject, Property, QStandardPaths, QTimer, Signal, Slot
+from PySide6.QtCore import (
+    QCoreApplication, QEvent, QObject, Property, QStandardPaths, QTimer, Signal, Slot,
+)
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from client import StoreClient, local_service
+from preferences import CustomerPreferences
 
 ROOT = Path(__file__).parent
 
@@ -44,8 +47,15 @@ class Shop(QObject):
     message = Signal(str)
     orderUpdated = Signal()
 
-    def __init__(self, base_url, buyer_token=None, staff_token=None):
+    def __init__(self, base_url, *, buyer_token=None, staff_token=None, profile_path=None):
         super().__init__()
+        if bool(buyer_token) == bool(staff_token):
+            raise ValueError("Для окна магазина нужна ровно одна роль.")
+        self._profile = CustomerPreferences(profile_path) if buyer_token else None
+        if self._profile is not None:
+            # Профиль принадлежит клиенту и живёт до закрытия его окна.
+            self._profile.setParent(self)
+            self._profile.error.connect(self.message)
         self.buyer = StoreClient(base_url, buyer_token, self) if buyer_token else None
         self.staff = StoreClient(base_url, staff_token, self) if staff_token else None
         self.cart = {}
@@ -55,14 +65,17 @@ class Shop(QObject):
         self._busy = False
         self.page = 3 if not self.buyer else 0
         self._version = 0
+        self._closed = False
         self.poll = QTimer(self)
         self.poll.setInterval(3000)
         self.poll.timeout.connect(self.refresh)
 
+    @Property(QObject, constant=True)
+    def profile(self):
+        return self._profile
+
     @Property(str, constant=True)
     def role(self):
-        if self.buyer and self.staff:
-            return "demo"
         return "buyer" if self.buyer else "staff"
 
     @Property(bool, notify=busyChanged)
@@ -73,12 +86,18 @@ class Shop(QObject):
         self._busy = value
         self.busyChanged.emit()
 
+    @Slot()
+    def stop(self):
+        self._closed = True
+        self._version += 1
+        self.poll.stop()
+
     @Slot(int)
     def visit(self, page):
-        if (page == 3 and not self.staff) or (page != 3 and not self.buyer):
+        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5)):
             return
         self.page = page
-        if page >= 2:
+        if page in (2, 3):
             self.poll.start()
         else:
             self.poll.stop()
@@ -87,6 +106,8 @@ class Shop(QObject):
     @Slot()
     def refresh(self):
         self._version += 1
+        if self._closed or self.page == 5:
+            return
         version = self._version
         client = self.staff if self.page == 3 else self.buyer
 
@@ -96,7 +117,7 @@ class Shop(QObject):
                 return
             if error:
                 self.message.emit(error)
-            elif self.page >= 2:
+            elif self.page in (2, 3):
                 latest = [receipt(o) for o in rows]
                 if latest != self._orders:
                     self._orders = latest
@@ -105,7 +126,7 @@ class Shop(QObject):
                 self.catalog = {p["id"]: p for p in rows}
                 self.changed.emit()
 
-        client.request("/orders" if self.page >= 2 else "/products", received)
+        client.request("/orders" if self.page in (2, 3) else "/products", received)
 
     @Property("QVariantList", notify=ordersChanged)
     def orders(self):
@@ -200,27 +221,40 @@ def load_window(shop):
     return engine
 
 
-def open_windows(url, buyer_key, staff_key, pair):
-    if not pair:
-        shops = [Shop(url, buyer_key, staff_key)]
-    else:
-        buyer = Shop(url, buyer_token=buyer_key)
+def open_windows(url, buyer_key, staff_key, pair, profile_path=None):
+    buyer = Shop(url, buyer_token=buyer_key, profile_path=profile_path)
+    shops = [buyer]
+    if pair:
         staff = Shop(url, staff_token=staff_key)
         buyer.orderUpdated.connect(staff.refresh)
         staff.orderUpdated.connect(buyer.refresh)
-        shops = [buyer, staff]
+        shops.append(staff)
     engines = [load_window(shop) for shop in shops]
+    if sys.platform in ("android", "ios"):
+        return shops, engines
     area = QGuiApplication.primaryScreen().availableGeometry()
-    width = min(area.width() - 30, 1060)
-    height = min(area.height() - 54, 830)
-    if pair:
-        width = max(340, min(580, (area.width() - 54) // 2))
+    width = max(340, min(390, (area.width() - 42) // len(shops)))
+    height = max(520, min(844, area.height() - 54))
     left = area.x() + max(0, (area.width() - len(shops) * (width + 14) + 14) // 2)
     for engine in engines:
         window = engine.rootObjects()[0]
         window.setGeometry(left, area.y() + (area.height() - height) // 2 + 10, width, height)
         left += width + 14
     return shops, engines
+
+
+def close_windows(shops, engines):
+    # Сначала закрываем QML, затем его сетевые клиенты. Отложенное
+    # освобождение должно завершиться на потоке GUI до остановки сервера.
+    for shop in shops:
+        shop.stop()
+    for engine in engines:
+        for window in engine.rootObjects():
+            window.close()
+    for group in (engines, shops):
+        for obj in group:
+            obj.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 def main():
@@ -238,8 +272,12 @@ def main():
             folder = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
             folder.mkdir(parents=True, exist_ok=True)
         service = stack.enter_context(local_service(folder / "store.sqlite3"))
-        shops, engines = open_windows(*service, args.pair)
-        return app.exec()
+        profile = None if args.demo else folder / "customer.json"
+        shops, engines = open_windows(*service, args.pair, profile)
+        try:
+            return app.exec()
+        finally:
+            close_windows(shops, engines)
 
 
 if __name__ == "__main__":
