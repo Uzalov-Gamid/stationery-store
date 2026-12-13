@@ -1,5 +1,6 @@
 """Хранение каталога и заказов. Денежные суммы выражены в копейках."""
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,17 +33,83 @@ class Order:
         return sum(item.quantity * item.unit_price_kopecks for item in self.items)
 
 
+def _install_base(db: sqlite3.Connection):
+    # Скрипты v1 можно запускать отдельно. Здесь их оборачивает общая
+    # транзакция, поэтому выполняем только команды внутри BEGIN и COMMIT.
+    for file in ("schema.sql", "demo.sql"):
+        script = (ROOT / file).read_text(encoding="utf-8")
+        statement = ""
+        for line in script.splitlines(keepends=True):
+            statement += line
+            if sqlite3.complete_statement(statement):
+                if statement.strip().upper() not in {"BEGIN IMMEDIATE;", "COMMIT;"}:
+                    db.execute(statement)
+                statement = ""
+        if statement.strip():
+            raise OrderError("Не удалось создать таблицы магазина.")
+
+
+def _catalog():
+    try:
+        products = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        if (not isinstance(products, list) or len(products) != 36
+                or any(not isinstance(p, dict) or type(p["id"]) is not int for p in products)
+                or {p["id"] for p in products} != set(range(1, 37))
+                or len({p["sku"] for p in products}) != len(products)):
+            raise ValueError
+        for item in products:
+            for field in ("sku", "name", "category", "description"):
+                if not isinstance(item[field], str) or not item[field].strip():
+                    raise ValueError
+            if not isinstance(item["brand"], str):
+                raise ValueError
+            for field in ("price_kopecks", "stock"):
+                if type(item[field]) is not int or not 0 <= item[field] < 2**63:
+                    raise ValueError
+        return products
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise OrderError("Не удалось загрузить каталог из catalog.json.") from exc
+
+
+def _upgrade_store(db: sqlite3.Connection):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        # Пока ожидали освобождения базы, другой клиент мог закончить обновление.
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version == 2:
+            return
+        if version not in (0, 1):
+            raise OrderError("Версия базы магазина не поддерживается.")
+        if version == 0:
+            _install_base(db)
+
+        for column in ("brand", "category", "description"):
+            db.execute(f"ALTER TABLE products ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+
+        # Сначала занимаем свободные ID из каталога. Если ID уже использован
+        # другим товаром, SQLite выделит свободный. Связи заказов сохраняются.
+        taken = {row[0] for row in db.execute("SELECT id FROM products")}
+        for item in sorted(_catalog(), key=lambda p: p["id"] in taken):
+            if item["id"] in taken:
+                item = item | {"id": None}
+            db.execute(
+                """INSERT INTO products
+                   (id, sku, name, price_kopecks, stock, brand, category, description)
+                   VALUES (:id, :sku, :name, :price_kopecks, :stock, :brand, :category, :description)
+                   ON CONFLICT(sku) DO UPDATE SET
+                   brand = excluded.brand, category = excluded.category,
+                   description = excluded.description""", item
+            )
+        db.execute("PRAGMA user_version = 2")
+
+
 def open_store(path: str | Path) -> sqlite3.Connection:
     db = sqlite3.connect(path, isolation_level=None)
     db.row_factory = sqlite3.Row
     try:
         db.execute("PRAGMA foreign_keys = ON")
-        version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 0:
-            for file in ("schema.sql", "demo.sql"):
-                db.executescript((ROOT / file).read_text(encoding="utf-8"))
-        elif version != 1:
-            raise OrderError("Версия базы магазина не поддерживается.")
+        if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+            _upgrade_store(db)
         return db
     except Exception:
         db.close()

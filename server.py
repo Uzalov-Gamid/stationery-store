@@ -127,7 +127,8 @@ class _Handler(BaseHTTPRequestHandler):
         with closing(open_store(self.server.db_path)) as db:
             if self.path == "/products":
                 return [dict(row) for row in db.execute(
-                    "SELECT id, sku, name, price_kopecks, stock FROM products ORDER BY id"
+                    """SELECT id, sku, name, price_kopecks, stock, brand, category, description
+                       FROM products ORDER BY id"""
                 )]
             db.execute("BEGIN")
             orders = db.execute(

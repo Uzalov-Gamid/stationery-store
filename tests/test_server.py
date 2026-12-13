@@ -50,8 +50,14 @@ class ServerTests(unittest.TestCase):
     def test_purchase_pack_and_read_back(self):
         products = self.request(self.buyer, "/products")
         self.assertEqual(self.request(self.staff, "/products"), products)
-        self.assertEqual(products[0], {"id": 1, "sku": "NB-48", "name": "Тетрадь 48 листов",
-                                       "price_kopecks": 6000, "stock": 24})
+        self.assertEqual(len(products), 36)
+        original = {"id": 1, "sku": "NB-48", "name": "Тетрадь 48 листов",
+                    "price_kopecks": 6000, "stock": 24}
+        self.assertEqual({key: products[0][key] for key in original}, original)
+        for product in products:
+            self.assertEqual(set(product), {*original, "brand", "category", "description"})
+            self.assertTrue(product["category"])
+            self.assertTrue(product["description"])
         order = self.request(self.buyer, "/orders", self.cart)
         self.assertEqual(set(order), {"id", "buyer_id", "created_at", "status", "items",
                                       "total_kopecks"})
@@ -68,6 +74,18 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(packed, order | {"status": "packed"})
         self.assertEqual(self.request(self.buyer, "/orders"), [packed])
         self.assertEqual(self.request(self.staff, path, {}), packed)
+
+    def test_order_from_expanded_catalog(self):
+        products = self.request(self.buyer, "/products")
+        product = next(p for p in reversed(products) if p["id"] > 6 and p["stock"])
+        line = {"product_id": product["id"], "quantity": 1,
+                "unit_price_kopecks": product["price_kopecks"]}
+        order = self.request(self.buyer, "/orders", {"request_id": "extra", "items": [line]})
+        self.assertEqual(order["items"], [line | {"product_name": product["name"]}])
+        self.assertEqual(order["total_kopecks"], product["price_kopecks"])
+        self.assertEqual(self.request(self.staff, "/orders"), [order])
+        updated = {p["id"]: p for p in self.request(self.buyer, "/products")}
+        self.assertEqual(updated[product["id"]], product | {"stock": product["stock"] - 1})
 
     def test_buyer_sees_only_own_orders_staff_sees_newest_first(self):
         mine = self.request(self.buyer, "/orders", self.cart)
