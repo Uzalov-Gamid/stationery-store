@@ -23,6 +23,18 @@ class CatalogTests(unittest.TestCase):
             db.executescript((ROOT / file).read_text(encoding="utf-8"))
         return db
 
+    def test_catalog_has_individual_products_and_sources(self):
+        rows = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(len({p["name"] for p in rows}), 36)
+        new_items = [p for p in rows if p["id"] > 6]
+        self.assertEqual(len({p["source"] for p in new_items}), 30)
+        self.assertEqual(len({p["image"] for p in new_items}), 30)
+        for p in new_items:
+            self.assertTrue(p["source"].startswith("https://www.muji.us/products/"))
+            self.assertTrue(p["image"].startswith("https://cdn.shopify.com/"))
+            self.assertTrue(p["sku"].isdigit())
+            self.assertGreater(p["price_kopecks"], 0)
+
     def test_existing_order_prices_and_stock_survive_upgrade_and_restart(self):
         with closing(self.legacy_store()) as db:
             receipt = place_order(db, 1, {1: 2}, "old")
