@@ -18,7 +18,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 
 from client import StoreClient, local_service
 from photos import PhotoCache
-from reviews import Reviews
+from reviews import MyReviews, Reviews
 from session import Session
 
 ROOT = Path(__file__).parent
@@ -61,7 +61,9 @@ class Shop(QObject):
         self.staff = StoreClient(base_url, staff_token, self) if staff_token else None
         self._session = Session(self.buyer, profile_path, self) if self.buyer else None
         self._reviews = Reviews(self.buyer, self) if self.buyer else None
+        self._my_reviews = MyReviews(self.buyer, self) if self.buyer else None
         if self._session:
+            self._reviews.saved.connect(self._review_saved)
             self._session.message.connect(self.message)
             self._session.profileChanged.connect(self.profileChanged)
             self._session.signedIn.connect(self._restore_cart)
@@ -106,7 +108,8 @@ class Shop(QObject):
     def _reset(self):
         self._version += 1
         self.poll.stop()
-        self._reviews.load(0)
+        self._reviews.clear()
+        self._my_reviews.clear()
         if self.cart:
             self._carts[self._owner] = self.cart, self.request_id
         self._owner = None
@@ -129,6 +132,14 @@ class Shop(QObject):
     @Property(QObject, constant=True)
     def reviews(self):
         return self._reviews
+
+    @Property(QObject, constant=True)
+    def myReviews(self):
+        return self._my_reviews
+
+    def _review_saved(self):
+        if self.page == 7 and self._session.authenticated:
+            self._my_reviews.refresh()
 
     @Property("QVariantList", constant=True)
     def features(self):
@@ -175,7 +186,7 @@ class Shop(QObject):
 
     @Slot(int)
     def visit(self, page):
-        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5, 6)):
+        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5, 6, 7)):
             return
         self.page = page
         if page in (2, 3):
@@ -189,6 +200,8 @@ class Shop(QObject):
         self._version += 1
         if self._closed or self.page == 5 or (self.buyer and not self._session.authenticated):
             return
+        if self.page == 7:
+            self._my_reviews.refresh()
         version = self._version
         client = self.staff if self.page == 3 else self.buyer
 
