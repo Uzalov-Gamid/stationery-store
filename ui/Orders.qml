@@ -20,8 +20,8 @@ Column {
             width: 18
             height: width
             radius: width / 2
-            color: stage.reached ? T.pine : T.paper
-            border.color: stage.reached ? T.pine : T.muted
+            color: stage.reached ? T.ink : T.paper
+            border.color: stage.reached ? T.ink : T.muted
             Glyph {
                 anchors.centerIn: parent
                 width: 13
@@ -34,7 +34,7 @@ Column {
         ShopText {
             text: stage.label
             height: 18
-            color: stage.reached ? T.pine : T.muted
+            color: stage.reached ? T.ink : T.muted
             font.pixelSize: 13
             font.weight: Font.Medium
         }
@@ -48,7 +48,7 @@ Column {
         Glyph {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "box"
-            tint: T.pine
+            tint: T.ink
             width: 40
             height: width
         }
@@ -71,7 +71,7 @@ Column {
             visible: !orders.staffOnly
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Перейти в каталог"
-            fill: T.pine
+            fill: T.ink
             tint: T.paper
             onClicked: orders.browse()
         }
@@ -127,7 +127,7 @@ Column {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 1
-                    color: receipt.modelData.packed ? T.pine : T.line
+                    color: receipt.modelData.packed ? T.ink : T.line
                 }
                 Stage { label: "Собран"; reached: receipt.modelData.packed }
             }
@@ -160,7 +160,7 @@ Column {
                 width: parent.width
                 text: "Заказ собран"
                 Accessible.name: "Подтвердить сборку · " + receipt.modelData.title
-                fill: T.pine
+                fill: T.ink
                 tint: T.paper
                 onClicked: orders.shop?.pack(receipt.modelData.id)
             }

@@ -9,7 +9,7 @@ Button {
     property int size: 15
     property string symbol: ""
     property bool solid: false
-    property real corner: 10
+    property real corner: 2
     property int inset: 0
 
     implicitHeight: 48

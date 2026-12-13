@@ -41,8 +41,8 @@ Column {
             background: Rectangle {
                 color: T.surface
                 border.width: editor.activeFocus ? 1 : 0
-                border.color: T.pine
-                radius: 10
+                border.color: T.ink
+                radius: 2
             }
         }
         ShopText {
@@ -65,7 +65,7 @@ Column {
         text: "Сохранить"
         width: parent.width
         enabled: editor.text !== (account.profile?.displayName ?? "")
-        fill: T.pine
+        fill: T.ink
         tint: T.paper
         onClicked: account.save()
     }

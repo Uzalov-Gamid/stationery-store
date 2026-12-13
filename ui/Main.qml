@@ -60,20 +60,44 @@ ApplicationWindow {
         Item {
             id: top
             width: parent.width
-            height: 70
+            height: 60
             Row {
                 visible: win.page === 0
                 x: screen.gutter
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 7
-                Glyph { name: "leaf"; tint: T.pine; width: 28; height: 28; y: 7 }
+                spacing: 10
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            width: 5
+                            height: 22
+                            color: T.ink
+                            transform: Shear { xFactor: -0.22; origin.y: 11 }
+                        }
+                    }
+                }
                 ShopText {
-                    text: "Лист"
-                    color: T.pine
-                    font.family: Qt.platform.os === "osx" ? "Georgia" : "serif"
-                    font.pixelSize: 33
-                    font.weight: Font.Bold
+                    text: "ЛИСТ"
+                    font.pixelSize: 27
+                    font.weight: Font.Black
                     font.letterSpacing: -1
+                }
+            }
+            StoreButton {
+                objectName: "toggle-search"
+                visible: win.page === 0
+                anchors.right: parent.right
+                anchors.rightMargin: screen.gutter + 34
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: "Поиск"
+                symbol: catalog.searchOpen ? "close" : "search"
+                size: 22
+                onClicked: {
+                    scroll.contentY = 0
+                    catalog.toggleSearch()
                 }
             }
             ShopText {
@@ -95,10 +119,10 @@ ApplicationWindow {
                 readonly property string username: win.shop?.profile?.displayName ?? ""
                 symbol: username ? "" : "user"
                 text: Array.from(username).slice(0, 1).join("").toUpperCase()
-                tint: username ? T.pine : T.ink
+                tint: T.ink
                 fill: username ? T.soft : "transparent"
                 inset: 5
-                corner: 24
+                corner: 2
                 width: 48
                 size: username ? 17 : 23
                 onClicked: win.navigate(5)
@@ -119,7 +143,7 @@ ApplicationWindow {
                 anchors.rightMargin: screen.gutter
                 anchors.verticalCenter: parent.verticalCenter
                 text: "В работе  ·  " + (win.shop?.orders ?? []).filter(o => !o.packed).length
-                color: T.pine
+                color: T.ink
                 font.weight: Font.Medium
             }
         }
@@ -146,6 +170,7 @@ ApplicationWindow {
                     shop: win.shop
                     profile: win.shop?.profile
                     onShowCart: win.navigate(1)
+                    onResetScroll: scroll.contentY = 0
                     onBrowse: win.navigate(0)
                 }
                 Cart {
@@ -193,7 +218,7 @@ ApplicationWindow {
                 width: Math.round(parent.width * 0.53)
                 height: 52
                 text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
-                fill: T.pine
+                fill: T.ink
                 tint: T.paper
                 enabled: !win.shop?.busy
                 onClicked: win.shop.checkout()
@@ -212,7 +237,7 @@ ApplicationWindow {
         Rectangle {
             visible: timer.running
             color: T.ink
-            radius: 10
+            radius: 2
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: purchaseBar.top
             anchors.bottomMargin: 12

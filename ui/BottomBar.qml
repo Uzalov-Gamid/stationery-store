@@ -37,7 +37,7 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 24
                         height: 2
-                        color: T.pine
+                        color: T.ink
                     }
                 }
                 contentItem: Item {
@@ -49,7 +49,7 @@ Rectangle {
                         height: width
                         name: tab.modelData.icon
                         solid: tab.active && (name === "grid" || name === "heart")
-                        tint: tab.active ? T.pine : T.muted
+                        tint: tab.active ? T.ink : T.muted
                     }
                     Rectangle {
                         visible: tab.modelData.page === 1 && bar.count > 0
@@ -57,8 +57,8 @@ Rectangle {
                         y: 7
                         width: Math.max(19, badge.implicitWidth + 8)
                         height: 19
-                        radius: 10
-                        color: T.pine
+                        radius: 2
+                        color: T.ink
                         ShopText {
                             id: badge
                             anchors.centerIn: parent
@@ -75,7 +75,7 @@ Rectangle {
                         horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: 12
                         font.weight: tab.active ? Font.DemiBold : Font.Normal
-                        color: tab.active ? T.pine : T.muted
+                        color: tab.active ? T.ink : T.muted
                     }
                 }
             }
