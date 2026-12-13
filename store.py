@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 ART_SUPPLY_SKUS = frozenset({
     "4547315355471",  # Цветные карандаши
     "4550182110982",  # Скетчбук F4
@@ -106,6 +106,19 @@ def _upgrade_catalog(db: sqlite3.Connection):
         )
 
 
+def _install_reviews(db: sqlite3.Connection):
+    db.execute(
+        """CREATE TABLE reviews (
+            product_id INTEGER NOT NULL REFERENCES products(id),
+            buyer_id INTEGER NOT NULL REFERENCES users(id),
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 700),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (product_id, buyer_id)
+        ) STRICT"""
+    )
+
+
 def _upgrade_store(db: sqlite3.Connection):
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -113,7 +126,7 @@ def _upgrade_store(db: sqlite3.Connection):
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == SCHEMA_VERSION:
             return
-        if version not in (0, 1, 2):
+        if version not in (0, 1, 2, 3):
             raise OrderError("Версия базы магазина не поддерживается.")
         if version == 0:
             _install_base(db)
@@ -121,14 +134,15 @@ def _upgrade_store(db: sqlite3.Connection):
         if version < 2:
             _upgrade_catalog(db)
 
+        if version < 3:
+            _install_reviews(db)
+
         db.execute(
-            """CREATE TABLE reviews (
-                product_id INTEGER NOT NULL REFERENCES products(id),
-                buyer_id INTEGER NOT NULL REFERENCES users(id),
-                rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
-                text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 700),
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (product_id, buyer_id)
+            """CREATE TABLE accounts (
+                user_id INTEGER PRIMARY KEY REFERENCES users(id) CHECK (user_id > 2),
+                email TEXT NOT NULL UNIQUE,
+                salt BLOB NOT NULL CHECK (length(salt) = 16),
+                password_hash BLOB NOT NULL CHECK (length(password_hash) = 32)
             ) STRICT"""
         )
         db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

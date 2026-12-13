@@ -34,7 +34,7 @@ class ReviewMigrationTests(unittest.TestCase):
 
     def test_v2_upgrade_preserves_orders_catalog_and_reviews_on_restart(self):
         with closing(open_store(self.path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
             self.assertEqual(list_reviews(db, 1, 1), [])
             review = save_review(db, 1, 1, 4, "Бумага плотная.")
         with closing(open_store(self.path)) as db:
