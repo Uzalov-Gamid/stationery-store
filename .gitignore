@@ -17,3 +17,12 @@ __pycache__/
 *.db-*
 customer.json
 customer-*.json
+
+# Локальная сборка macOS
+/build/
+/dist/
+*.app/
+*.dmg
+*.icns
+.pytest_cache/
+.coverage
