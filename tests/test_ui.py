@@ -2,6 +2,8 @@
 
 import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
@@ -12,7 +14,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
 from main import Shop, load_window
-from store import open_store
+from client import local_service
 
 
 def visible_items(root):
@@ -29,14 +31,21 @@ class ShopWindowTests(unittest.TestCase):
         QQuickStyle.setStyle("Basic")
 
     def setUp(self):
-        self.db = open_store(":memory:")
-        self.addCleanup(self.db.close)
-        self.shop = Shop(self.db)
+        directory = self.enterContext(TemporaryDirectory())
+        self.service = self.enterContext(local_service(Path(directory) / "shop.db"))
+        self.shop = Shop(*self.service)
         self.engine = load_window(self.shop)
         self.window = self.engine.rootObjects()[0]
         self.addCleanup(self.window.close)
         QTest.qWaitForWindowExposed(self.window)
-        QTest.qWait(30)
+        self.until(lambda: len(self.shop.products) == 6)
+
+    def until(self, condition):
+        for _ in range(150):
+            if condition():
+                return
+            QTest.qWait(15)
+        self.fail("Истекло время ожидания ответа от магазина")
 
     def click(self, name):
         for item in visible_items(self.window.contentItem()):
@@ -56,12 +65,13 @@ class ShopWindowTests(unittest.TestCase):
         self.assertEqual(self.shop.count, 3)
         self.assertEqual(self.shop.total, "155 ₽")
         self.click("checkout")
+        self.until(lambda: self.window.property("page") == 2 and self.shop.orders)
         self.assertEqual(self.shop.count, 0)
         self.assertEqual(self.window.property("page"), 2)
         self.click("page-3")
         self.click("pack-1")
         self.click("page-2")
-        self.assertTrue(self.shop.history(False)[0]["packed"])
+        self.until(lambda: self.shop.orders[0]["packed"])
 
     def test_compact_cart(self):
         self.window.resize(390, 780)

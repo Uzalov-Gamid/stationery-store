@@ -10,7 +10,9 @@ ApplicationWindow {
     minimumWidth: 340
     minimumHeight: 520
     visible: true
-    title: "Лист — магазин канцтоваров"
+    readonly property bool staffOnly: shop?.role === "staff"
+    readonly property bool buyerOnly: shop?.role === "buyer"
+    title: staffOnly ? "Лист · Сотрудник" : buyerOnly ? "Лист · Покупатель" : "Лист · Магазин канцтоваров"
     color: "#f6f7fa"
 
     readonly property color ink: "#182337"
@@ -18,21 +20,19 @@ ApplicationWindow {
     readonly property color blue: "#224edb"
     readonly property bool compact: width < 720
     readonly property int marginX: compact ? 16 : 40
-    property int page: 0
+    property int page: staffOnly ? 3 : 0
     property alias category: catalog.category
-    property var orders: []
+    readonly property var orders: win.shop?.orders ?? []
+    Component.onCompleted: shop.visit(page)
 
     function navigate(next) {
         page = next
-        shop.refresh()
+        shop.visit(next)
         scroll.contentY = 0
     }
     Connections {
         target: win.shop
-        function onChanged() {
-            if (win.page >= 2)
-                win.orders = win.shop.history(win.page === 3)
-        }
+        function onPurchased() { win.navigate(2) }
         function onMessage(message) {
             tip.text = message
             timeout.restart()
@@ -49,7 +49,7 @@ ApplicationWindow {
 
     header: Rectangle {
         color: "white"
-        height: win.compact ? 112 : 76
+        height: win.compact ? (win.staffOnly ? 65 : 112) : 76
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e5e9ef" }
         Row {
             x: win.marginX
@@ -84,11 +84,12 @@ ApplicationWindow {
             LabelText { text: "Лист"; font.pixelSize: 26; font.bold: true; height: 34 }
         }
         Row {
+            visible: !win.staffOnly
             x: win.compact ? (parent.width - width) / 2 : win.marginX + 152
             y: win.compact ? 62 : 18
             spacing: 3
             Repeater {
-                model: ["Каталог", "Мои заказы", "Сборка"]
+                model: win.buyerOnly ? ["Каталог", "Мои заказы"] : ["Каталог", "Мои заказы", "Сборка"]
                 Action {
                     required property int index
                     required property string modelData
@@ -103,6 +104,7 @@ ApplicationWindow {
         }
         Action {
             objectName: "cart"
+            visible: !win.staffOnly
             anchors.right: parent.right
             anchors.rightMargin: win.marginX
             y: win.compact ? 12 : 18
@@ -110,6 +112,15 @@ ApplicationWindow {
             tint: "white"
             text: "Корзина   ·   " + (win.shop?.count ?? 0)
             onClicked: win.navigate(1)
+        }
+        LabelText {
+            visible: win.staffOnly
+            anchors.right: parent.right
+            anchors.rightMargin: win.marginX
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Сотрудник   ·   " + win.orders.filter(o => !o.packed).length + " к сборке"
+            color: win.blue
+            font.weight: Font.DemiBold
         }
     }
 
@@ -200,12 +211,12 @@ ApplicationWindow {
                     }
                     Action {
                         objectName: "checkout"
-                        text: "Оформить заказ"
+                        text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
                         fill: win.blue
                         tint: "white"
                         implicitHeight: 46
-                        enabled: (win.shop?.count ?? 0) > 0
-                        onClicked: if (win.shop.checkout()) win.navigate(2)
+                        enabled: (win.shop?.count ?? 0) > 0 && !win.shop?.busy
+                        onClicked: win.shop.checkout()
                     }
                 }
             }
@@ -261,6 +272,7 @@ ApplicationWindow {
                                 objectName: "pack-" + receipt.modelData.id
                                 visible: win.page === 3 && !receipt.modelData.packed
                                 text: "Заказ собран"
+                                enabled: !win.shop?.busy
                                 fill: win.blue
                                 tint: "white"
                                 onClicked: win.shop.pack(receipt.modelData.id)
@@ -277,7 +289,15 @@ ApplicationWindow {
                     text: win.page === 1 ? "Корзина пока пуста" : "Заказов пока нет"
                     color: win.muted
                 }
-                Action { text: "Перейти в каталог"; fill: win.blue; tint: "white"; onClicked: win.navigate(0) }
+                LabelText {
+                    visible: win.staffOnly
+                    width: parent.width
+                    text: "Оформите заказ в окне покупателя. Он появится здесь автоматически."
+                    wrapMode: Text.Wrap
+                    font.pixelSize: 15
+                    color: win.muted
+                }
+                Action { visible: !win.staffOnly; text: "Перейти в каталог"; fill: win.blue; tint: "white"; onClicked: win.navigate(0) }
             }
         }
     }
