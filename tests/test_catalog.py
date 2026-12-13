@@ -9,7 +9,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from store import ROOT, OrderError, get_order, open_store, place_order
+from store import (
+    ROOT, OrderError, _install_reviews, _upgrade_catalog, get_order, open_store, place_order,
+)
 
 
 class CatalogTests(unittest.TestCase):
@@ -54,6 +56,39 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(tuple(fields.fetchone()), (0, 100))
             self.assertEqual(get_order(db, 1, receipt.id), receipt)
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_v2_and_v3_correct_only_original_descriptions(self):
+        old = {
+            "4550344314241": "Квадратная подставка из прозрачного акрила для карандашей, "
+                             "маркеров и ручек.",
+            "4550182207873": "Диспенсер со сменной клеевой лентой шириной 8 мм. "
+                             "Запасная кассета продаётся отдельно.",
+        }
+        catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        current = {p["sku"]: p["description"] for p in catalog}
+        for version in (2, 3):
+            for custom in old:
+                with self.subTest(version=version, custom=custom):
+                    self.path = self.path.with_name(f"v{version}-{custom}.db")
+                    with closing(self.legacy_store()) as db:
+                        _upgrade_catalog(db)
+                        if version == 3:
+                            _install_reviews(db)
+                        db.execute(f"PRAGMA user_version = {version}")
+                        db.executemany(
+                            "UPDATE products SET description = ?, price_kopecks = 7500, stock = 4 "
+                            "WHERE sku = ?",
+                            [(text, sku) for sku, text in old.items()],
+                        )
+                        db.execute("UPDATE products SET description = ? WHERE sku = ?",
+                                   (old[custom] + " Моя пометка.", custom))
+                        db.execute("UPDATE products SET description = ? WHERE id = 1", (old[custom],))
+                        expected = {p["sku"]: dict(p) for p in db.execute("SELECT * FROM products")}
+                        for sku in old.keys() - {custom}:
+                            expected[sku]["description"] = current[sku]
+                    with closing(open_store(self.path)) as db:
+                        rows = {p["sku"]: dict(p) for p in db.execute("SELECT * FROM products")}
+                        self.assertEqual(rows, expected)
 
     def test_conflicting_local_id_and_sku_preserve_local_content(self):
         catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
