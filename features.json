@@ -1,0 +1,142 @@
+[
+  {
+    "sku": "feature-notes",
+    "title": "Искусство\nконспекта",
+    "source": "https://www.muji.us/products/highlighter-nbca9a",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/124_1260_08d8375a-6f31-40fc-8af6-45cbb94016ea.jpg?v=1686336852&width=900",
+    "skus": [
+      "NB-48",
+      "ST-01",
+      "4547315264995",
+      "4550344872741",
+      "4550182109740",
+      "4547315187393",
+      "4550512979012",
+      "4550583366742",
+      "4550002555665",
+      "4550182439779",
+      "4550344302477"
+    ]
+  },
+  {
+    "sku": "feature-desk",
+    "title": "Порядок\nна столе",
+    "source": "https://www.muji.us/products/2-hole-file-holder-arch-type-dark-gray",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4550182110807_04_org.jpg?v=1732143523&width=900",
+    "skus": [
+      "CL-12",
+      "4549337355538",
+      "4548076742449",
+      "4550512027041",
+      "4547315915507",
+      "4550182110807",
+      "4550182207842",
+      "4550344314241",
+      "4550182998184",
+      "4549337318939",
+      "4549337355521"
+    ]
+  },
+  {
+    "sku": "feature-tools",
+    "title": "Первые\nштрихи",
+    "source": "https://www.muji.us/products/pencil-sharpener-s318",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/159_1260.jpg?v=1755713572&width=900",
+    "skus": [
+      "PC-HB",
+      "ER-01",
+      "4547315355471",
+      "4550182110982",
+      "4550344302163",
+      "4550182998177",
+      "4550512979333",
+      "4550344903162",
+      "4549337318939"
+    ]
+  },
+  {
+    "sku": "feature-sale",
+    "title": "Для творчества",
+    "source": "https://www.muji.us/products/color-pencils-with-paper-tube-e5a6",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4547315355471_02_org.jpg?v=1688161698&width=900",
+    "skus": []
+  },
+  {
+    "sku": "feature-sketch",
+    "title": "Для рисунка",
+    "source": "https://www.muji.us/products/sketchbook-f4-20-sheets-23aw",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4550182110982_02_1260.jpg?v=1693952560&width=900",
+    "skus": [
+      "PC-HB",
+      "ER-01",
+      "4547315355471",
+      "4550182110982",
+      "4550344302163",
+      "4550512979333",
+      "4550344903162",
+      "4550344902929",
+      "4550002555665",
+      "4549337318939"
+    ]
+  },
+  {
+    "sku": "feature-storage",
+    "title": "Для порядка",
+    "source": "https://www.muji.us/products/polypropylene-desk-organizer-4",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4548718421572_05_org.jpg?v=1761582640&width=900",
+    "skus": [
+      "CL-12",
+      "4550344302262",
+      "4550182998177",
+      "4547315915507",
+      "4550182110807",
+      "4550182207842",
+      "4550344314241",
+      "4550182998184"
+    ]
+  },
+  {
+    "sku": "feature-study",
+    "title": "Для учёбы",
+    "source": "https://www.muji.us/products/double-sided-sticky-notes-set-ndf53a3a",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4550583366605_03_org.jpg?v=1714426054&width=900",
+    "skus": [
+      "NB-48",
+      "PN-05",
+      "PC-HB",
+      "ST-01",
+      "ER-01",
+      "4547315264995",
+      "4549337355538",
+      "4550344302262",
+      "4550344872741",
+      "4550182109740",
+      "4547315187393",
+      "4550512979012",
+      "4550512979333",
+      "4550583366742",
+      "4550344903162",
+      "4550344902929",
+      "4550182439779",
+      "4550344302477"
+    ]
+  },
+  {
+    "sku": "feature-travel",
+    "title": "С собой",
+    "source": "https://www.muji.us/products/nylon-mesh-bag-ndda1s",
+    "image": "https://cdn.shopify.com/s/files/1/0556/8066/3742/products/4550344302446_02_org.jpg?v=1712782720&width=900",
+    "skus": [
+      "PN-05",
+      "4547315264995",
+      "4550344302262",
+      "4550344872741",
+      "4550344302163",
+      "4550182998177",
+      "4550512979012",
+      "4550512979333",
+      "4550002555665",
+      "4550344302477"
+    ]
+  }
+]
