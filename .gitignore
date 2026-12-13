@@ -9,3 +9,9 @@
 !.env.example
 *.sqlite*
 *.db
+
+# Python и локальные данные
+.venv/
+__pycache__/
+*.py[cod]
+*.db-*

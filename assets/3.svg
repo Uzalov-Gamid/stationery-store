@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
+  <defs>
+    <linearGradient id="paint" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#FFB02B"/>
+      <stop offset=".55" stop-color="#FFC83D"/>
+      <stop offset="1" stop-color="#F6A51E"/>
+    </linearGradient>
+    <linearGradient id="ferrule" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#A59FA7"/>
+      <stop offset=".25" stop-color="#FFFFF9"/>
+      <stop offset=".59" stop-color="#D0CFD4"/>
+      <stop offset="1" stop-color="#827F8B"/>
+    </linearGradient>
+    <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FF9F9E"/>
+      <stop offset=".35" stop-color="#FFABAD"/>
+      <stop offset="1" stop-color="#D95C70"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(110 68) rotate(-29)">
+    <path d="M-103 6L-69 -3H92Q101 -3 101 7Q101 19 93 19H-70Z" fill="#A85B0C" opacity=".09"/>
+    <path d="M-101 5L-69 -3H92Q99 -3 99 6Q99 15 91 15H-70Z" fill="#A85B0C" opacity=".13"/>
+    <path d="M-101 -1L-68 -10H71V10H-68L-101 1Z" fill="#F1C087"/>
+    <path d="M-100 0L-68 -10H68V-4H-68Z" fill="#FFE1AB"/>
+    <path d="M-100 0L-68 4H68V10H-68Z" fill="#D59358"/>
+    <path d="M-68 -10H68V-4H-68Q-60 -7 -68 -10Z" fill="#FFDF66"/>
+    <path d="M-68 -4H68V4H-68Q-59 0 -68 -4Z" fill="url(#paint)"/>
+    <path d="M-68 4H68V10H-68Q-61 7 -68 4Z" fill="#DE7815"/>
+    <path d="M-63 -4H68" stroke="#FFF4A1" stroke-width="1.5"/>
+    <path d="M-101 -1L-91 -3.8Q-89 0 -91 3.8L-101 1Q-103 0 -101 -1Z" fill="#39465B"/>
+    <path d="M-101 -1L-91 -3.8L-90.6 -1.6L-101 0Z" fill="#6A7381"/>
+    <rect x="78" y="-10" width="21" height="20" rx="5" fill="url(#rubber)"/>
+    <path d="M84 -6H94" stroke="#FFD4D1" stroke-width="2" stroke-linecap="round"/>
+    <rect x="64" y="-10.5" width="18" height="21" rx="1.4" fill="url(#ferrule)"/>
+    <path d="M67 -10V10M70 -10V10M76 -10V10M79 -10V10" stroke="#777487" stroke-width="1.1" opacity=".55"/>
+    <path d="M68 -9V6M77 -9V6" stroke="#FFFFFF" opacity=".68"/>
+  </g>
+</svg>

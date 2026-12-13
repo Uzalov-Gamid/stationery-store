@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
+  <defs>
+    <linearGradient id="cover" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#557FFF"/>
+      <stop offset=".54" stop-color="#3059E1"/>
+      <stop offset="1" stop-color="#173DBB"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#6A80A4"/>
+      <stop offset=".3" stop-color="#FFFFFF"/>
+      <stop offset=".6" stop-color="#D2E0F7"/>
+      <stop offset="1" stop-color="#9CAED2"/>
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1 -.22 .245 .89 54 28)">
+    <rect x="1" y="10" width="99" height="107" rx="8" fill="#243781" opacity=".07"/>
+    <rect x="2" y="9" width="96" height="105" rx="6" fill="#243781" opacity=".13"/>
+    <rect y="7" width="96" height="105" rx="5" fill="#193689"/>
+    <rect x="1" y="4" width="94" height="106" rx="4" fill="#C5D1E6"/>
+    <rect x="1" y="2" width="94" height="106" rx="4" fill="#FFFEF8"/>
+    <path d="M5 106H90Q94 106 94 102V12" stroke="#C9D6ED" fill="none"/>
+    <rect y="1" width="96" height="104" rx="5" fill="#112D97"/>
+    <rect width="96" height="103" rx="5" fill="url(#cover)"/>
+    <path d="M4 1H90Q95 1 95 6" fill="none" stroke="#99B9FF"/>
+    <path d="M13 0V103" stroke="#153FAF" opacity=".55"/>
+    <path d="M14 0V103" stroke="#B6D7FF" opacity=".35"/>
+    <path d="M95 50L43 103H56L95 63Z M95 72L65 103H71L95 78Z" fill="#81A5FF" opacity=".19"/>
+    <rect x="30" y="20" width="49" height="27" rx="3" fill="#163EA7" opacity=".4"/>
+    <rect x="30" y="18" width="49" height="27" rx="3" fill="#F5FAFF"/>
+    <path d="M36 28H73M36 35H73" stroke="#BFCEF0" stroke-width="1.25"/>
+    <path d="M6 9V100" fill="none" stroke="#153578" stroke-width="6" stroke-dasharray=".1 12.9" stroke-linecap="round"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M-5 13Q-7 5 6 9M-5 26Q-7 18 6 22M-5 39Q-7 31 6 35M-5 52Q-7 44 6 48M-5 65Q-7 57 6 61M-5 78Q-7 70 6 74M-5 91Q-7 83 6 87M-5 104Q-7 96 6 100" stroke="#223F84" stroke-width="4.6" transform="translate(0 1.6)"/>
+      <path d="M-5 13Q-7 5 6 9M-5 26Q-7 18 6 22M-5 39Q-7 31 6 35M-5 52Q-7 44 6 48M-5 65Q-7 57 6 61M-5 78Q-7 70 6 74M-5 91Q-7 83 6 87M-5 104Q-7 96 6 100" stroke="url(#wire)" stroke-width="3.5"/>
+    </g>
+  </g>
+</svg>

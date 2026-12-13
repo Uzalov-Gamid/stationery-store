@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#2966D7"/>
+      <stop offset=".24" stop-color="#679CFF"/>
+      <stop offset=".5" stop-color="#3173F0"/>
+      <stop offset="1" stop-color="#123594"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#224BAA"/>
+      <stop offset=".28" stop-color="#3D6AD2"/>
+      <stop offset="1" stop-color="#0E286B"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#97ABC7"/>
+      <stop offset=".3" stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#D5DFEC"/>
+      <stop offset="1" stop-color="#6A80A2"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(110 71) rotate(-29)">
+    <path d="M-100 7L-67 -2H92Q100 -2 100 8Q100 19 90 19H-62Z" fill="#2B5C80" opacity=".07"/>
+    <path d="M-98 5L-68 -3H91Q96 -3 96 6Q96 14 90 15H-65Z" fill="#1C4772" opacity=".11"/>
+    <path d="M-100 0H-89" stroke="#18345C" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M-96 -2L-72 -9V9L-96 2Z" fill="url(#chrome)"/>
+    <path d="M-92 -2L-72 -7V-4Z" fill="#F6FBFF"/>
+    <rect x="76" y="-6" width="21" height="12" rx="3" fill="url(#chrome)"/>
+    <rect x="91" y="-6" width="7" height="12" rx="2.5" fill="url(#blue)"/>
+    <rect x="-47" y="-10" width="132" height="20" rx="4" fill="url(#blue)"/>
+    <path d="M-72 -9Q-53 -11 -21 -10V10Q-53 11 -72 9Z" fill="url(#grip)"/>
+    <path d="M-66 -7V7M-61 -7V7M-56 -7V7M-51 -7V7M-46 -7V7M-41 -7V7M-36 -7V7M-31 -7V7" stroke="#102F80" stroke-linecap="round" stroke-width="2.4" opacity=".57"/>
+    <rect x="-23" y="-10.5" width="5" height="21" rx="1" fill="url(#chrome)"/>
+    <path d="M-15 -6H30" stroke="#B1D7FF" stroke-width="1.7" stroke-linecap="round"/>
+    <rect x="74" y="-10.5" width="6" height="21" rx="1" fill="url(#chrome)"/>
+    <path d="M27 -4Q26 -8 34 -9H72V-3L34 0Q28 0 27 -4Z" fill="#112E74" opacity=".52"/>
+    <path d="M25 -7Q25 -11 32 -12L72 -15Q79 -15 79 -9V-7L34 -4Q25 -3 25 -7Z" fill="url(#chrome)"/>
+    <path d="M29 -9L72 -13" stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.6"/>
+  </g>
+</svg>
