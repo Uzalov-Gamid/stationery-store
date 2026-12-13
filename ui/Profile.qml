@@ -9,7 +9,7 @@ Column {
     required property bool canLeave
     signal navigate(int page)
     signal saved()
-    spacing: 16
+    spacing: width < 330 ? 10 : 16
 
     Row {
         width: parent.width
@@ -105,15 +105,16 @@ Column {
     }
     Column {
         width: account.width
-        topPadding: 16
+        topPadding: account.width < 330 ? 0 : 16
         Repeater {
             model: [{ page: 2, label: "Мои заказы", icon: "box" },
-                    { page: 4, label: "Избранное", icon: "heart" }]
+                    { page: 4, label: "Избранное", icon: "heart" },
+                    { page: 7, label: "Мои отзывы", icon: "star" }]
             StoreButton {
                 required property var modelData
                 objectName: "profile-page-" + modelData.page
                 width: account.width
-                height: 58
+                height: account.width < 330 ? 50 : 58
                 Accessible.name: modelData.label
                 contentItem: Item {
                     Glyph { anchors.verticalCenter: parent.verticalCenter; name: parent.parent.modelData.icon }

@@ -70,7 +70,7 @@ class WindowTestCase(unittest.TestCase):
                 middle = QPointF(item.width() / 2, item.height() / 2)
                 QTest.mouseClick(self.window, Qt.LeftButton, Qt.NoModifier,
                                  item.mapToScene(middle).toPoint())
-                animated = ("details-", "close-detail", "detail-cart", "sort", "submit-review")
+                animated = ("review-product-", "details-", "close-detail", "detail-cart", "sort", "submit-review")
                 QTest.qWait(240 if name.startswith(animated) else 35)
                 return
         self.fail(f"Кнопка {name} не найдена")
@@ -248,6 +248,52 @@ class ShopWindowTests(WindowTestCase):
         self.click("details-7")
         self.until(lambda: bool(self.shop.reviews.rows))
         self.assertEqual(self.controls()["my-review"].property("text"), "Хорошая бумага")
+
+    def test_my_reviews_empty_state_returns_to_full_catalog(self):
+        self.click("profile")
+        self.click("profile-page-7")
+        self.until(lambda: not self.shop.myReviews.busy)
+        # Дождаться размещения кнопки после смены сообщения о загрузке.
+        self.until(lambda: "reviews-browse" in self.controls()
+                   and self.controls()["reviews-browse"].y() > self.controls()["reviews-state"].y())
+        QTest.qWait(60)
+        self.click("reviews-browse")
+        self.assertEqual(self.window.property("page"), 0)
+        self.assertEqual(self.controls()["result-count"].property("text"), "36 товаров")
+
+    def test_my_reviews_edit_product_navigation_and_logout(self):
+        self.shop.reviews.load(7)
+        self.until(lambda: not self.shop.reviews.busy)
+        self.shop.reviews.submit(4, "Первое впечатление")
+        self.until(lambda: bool(self.shop.reviews.rows))
+        self.click("profile")
+        self.click("profile-page-7")
+        self.until(lambda: bool(self.shop.myReviews.rows))
+        QTest.qWait(120)
+        self.click("review-edit-7")
+        self.until(lambda: not self.shop.reviews.busy)
+        QTest.qWait(190)
+        field = self.controls()["review-input"]
+        self.assertEqual(field.property("text"), "Первое впечатление")
+        field.setProperty("text", "Плотная бумага")
+        self.click("rating-5")
+        self.click("submit-review")
+        self.until(lambda: self.shop.myReviews.rows[0]["rating"] == 5)
+        self.assertEqual(len(self.shop.myReviews.rows), 1)
+        self.assertEqual(self.controls()["review-text-7"].property("text"), "Плотная бумага")
+        self.click("review-product-7")
+        self.until(lambda: bool(self.shop.reviews.rows))
+        self.assertEqual(self.controls()["my-review"].property("text"), "Плотная бумага")
+        self.assertEqual(self.shop.reviews.rows[0]["rating"], 5)
+        self.click("close-detail")
+        self.click("back-profile")
+        self.assertEqual(self.window.property("page"), 5)
+        self.click("back-profile")
+        self.assertEqual(self.window.property("page"), 0)
+        self.click("profile")
+        self.click("logout")
+        self.assertEqual(self.shop.myReviews.rows, [])
+        self.assertNotIn("review-text-7", self.controls())
 
     def test_product_page_to_cart(self):
         self.click("details-8")

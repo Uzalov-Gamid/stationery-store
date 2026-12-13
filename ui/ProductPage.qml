@@ -51,7 +51,7 @@ Popup {
     }
     Connections {
         target: detail.shop?.reviews ?? null
-        function onSaved() { afterSave.restart() }
+        function onSaved() { if (detail.visible) afterSave.restart() }
     }
     Timer {
         id: afterSave

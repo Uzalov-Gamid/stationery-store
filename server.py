@@ -13,8 +13,8 @@ from pathlib import Path
 
 from accounts import EmailTaken, InvalidAccount, LoginFailed, Sessions, login, register
 from store import (
-    InvalidReview, OrderError, ProductNotFound, get_order, list_products, list_reviews,
-    open_store, pack_order, place_order, save_review,
+    InvalidReview, OrderError, ProductNotFound, get_order, list_my_reviews, list_products,
+    list_reviews, open_store, pack_order, place_order, save_review,
 )
 
 
@@ -159,6 +159,13 @@ class _Handler(BaseHTTPRequestHandler):
     def _route(self, user_id, token):
         if self.path in ("/register", "/login", "/logout"):
             return self._account(user_id, token)
+        if self.path == "/me/reviews":
+            if user_id == STAFF:
+                raise RequestError(403, "Отзывы доступны только покупателям.")
+            if self.command != "GET":
+                raise RequestError(405, "Ваши отзывы доступны только для чтения.")
+            with closing(open_store(self.server.db_path)) as db:
+                return list_my_reviews(db, user_id)
         reviews = re.fullmatch(r"/products/([1-9][0-9]{0,18})/reviews", self.path)
         if reviews:
             return self._reviews(user_id, int(reviews[1]))

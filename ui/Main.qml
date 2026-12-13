@@ -43,9 +43,9 @@ ApplicationWindow {
     onClosing: shop?.stop()
 
     function navigate(next) {
-        if (staffOnly || !signedIn || ![0, 1, 2, 4, 5, 6].includes(next))
+        if (staffOnly || !signedIn || ![0, 1, 2, 4, 5, 6, 7].includes(next))
             return
-        if (next === 5 && page !== 5) previousPage = page
+        if (next === 5 && page !== 5 && page !== 7) previousPage = page
         if (next !== page) {
             scroll.forceActiveFocus()
             page = next
@@ -54,6 +54,10 @@ ApplicationWindow {
             timer.stop()
         }
         scroll.contentY = 0
+    }
+
+    function back() {
+        navigate(page === 7 ? 5 : page === 5 ? previousPage : 6)
     }
 
     function notify(message) {
@@ -67,8 +71,8 @@ ApplicationWindow {
     }
     Shortcut {
         sequences: [StandardKey.Back, "Escape"]
-        enabled: win.signedIn && !win.staffOnly && !detail.visible && win.page !== 6
-        onActivated: win.navigate(win.page === 5 ? win.previousPage : 6)
+        enabled: win.signedIn && !win.staffOnly && !detail.visible && !history.editing && win.page !== 6
+        onActivated: win.back()
     }
 
     Item {
@@ -108,16 +112,16 @@ ApplicationWindow {
             }
             ShopText {
                 visible: win.page !== 0 && win.page !== 6
-                x: screen.gutter + (win.page === 5 ? 41 : 0)
+                x: screen.gutter + (win.page === 5 || win.page === 7 ? 41 : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль", ""][win.page]
+                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль", "", "Мои отзывы"][win.page]
                 font.pixelSize: 26
                 font.weight: Font.DemiBold
                 font.letterSpacing: -0.5
             }
             StoreButton {
                 objectName: "profile"
-                visible: !win.staffOnly && win.page !== 5
+                visible: !win.staffOnly && win.page !== 5 && win.page !== 7
                 anchors.right: parent.right
                 anchors.rightMargin: screen.gutter - 10
                 anchors.verticalCenter: parent.verticalCenter
@@ -135,13 +139,13 @@ ApplicationWindow {
             }
             StoreButton {
                 objectName: "back-profile"
-                visible: win.page === 5
+                visible: win.page === 5 || win.page === 7
                 x: screen.gutter - 12
                 anchors.verticalCenter: parent.verticalCenter
                 Accessible.name: "Назад"
                 symbol: "back"
                 size: 23
-                onClicked: win.navigate(win.previousPage)
+                onClicked: win.back()
             }
             ShopText {
                 visible: win.staffOnly
@@ -220,6 +224,17 @@ ApplicationWindow {
                     shop: win.shop
                     staffOnly: win.staffOnly
                     onBrowse: win.navigate(0)
+                }
+                MyReviews {
+                    id: history
+                    visible: win.page === 7
+                    shop: win.shop
+                    width: parent.width
+                    onOpenProduct: productId => detail.show(productId)
+                    onBrowse: {
+                        catalog.showFeature(null)
+                        win.navigate(0)
+                    }
                 }
                 Profile {
                     id: profileView

@@ -74,17 +74,17 @@ class ReviewApiTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
         self.review = {"rating": 5, "text": "Ручка пишет тонко."}
 
-    def request(self, token, body=None, status=200, *, product=2):
+    def request(self, token, body=None, status=200, *, product=2, path=None):
         headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
         method = "GET" if body is None else "POST"
         payload = None if body is None else json.dumps(body).encode()
         with closing(HTTPConnection(*self.address, timeout=5)) as client:
-            client.request(method, f"/products/{product}/reviews", payload, headers)
+            client.request(method, path or f"/products/{product}/reviews", payload, headers)
             response = client.getresponse()
             result = json.loads(response.read())
-            self.assertEqual(response.status, status, result)
+            self.assertEqual(response.status, status)
             if status >= 400:
                 self.assertEqual(set(result), {"error"})
             return result
@@ -139,6 +139,41 @@ class ReviewApiTests(unittest.TestCase):
             self.assertIs(row["mine"], row["text"] == self.review["text"])
         self.assertEqual({row["text"] for row in rows}, {other_text, self.review["text"]})
         self.assertEqual(output.getvalue(), "")
+
+    def test_my_reviews_are_scoped_to_the_current_token(self):
+        path = "/me/reviews"
+        self.request(None, status=401, path=path)
+        self.request(self.staff, status=403, path=path)
+        self.request(self.buyer, {"buyer_id": 3}, 405, path=path)
+        self.request(self.buyer, status=404, path=path + "?buyer_id=3")
+        tokens = [self.buyer]
+        for name in ("first", "second"):
+            credentials = {"email": f"{name}@example.org", "password": secrets.token_urlsafe()}
+            tokens.append(self.request(self.buyer, credentials, path="/register")["token"])
+        for index, token in enumerate(tokens):
+            self.assertEqual(self.request(token, path=path), [])
+            self.request(token, {"rating": 5, "text": f"Отзыв {index}"})
+        for index, token in enumerate(tokens):
+            rows = self.request(token, path=path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(set(rows[0]), {"product_id", "rating", "text", "created_at"})
+            self.assertEqual(rows[0]["text"], f"Отзыв {index}")
+            self.assertEqual(rows[0]["product_id"], 2)
+        self.request(tokens[1], {}, path="/logout")
+        self.request(tokens[1], status=401, path=path)
+
+    def test_my_reviews_show_the_latest_edit_once_and_first(self):
+        path = "/me/reviews"
+        self.request(self.buyer, self.review, product=2)
+        self.request(self.buyer, {"rating": 5, "text": "Тонкие листы."}, product=1)
+        self.assertEqual([r["product_id"] for r in self.request(self.buyer, path=path)], [1, 2])
+        with closing(open_store(self.path)) as db:
+            db.execute("UPDATE reviews SET created_at = '2020-04-03 15:10:00'")
+        changed = self.request(self.buyer, {"rating": 4, "text": "Пишет мягко."}, product=2)
+        rows = self.request(self.buyer, path=path)
+        self.assertEqual([r["product_id"] for r in rows], [2, 1])
+        self.assertEqual(rows[0], {"product_id": 2, "text": "Пишет мягко.", "rating": 4,
+                                   "created_at": changed[0]["created_at"]})
 
     def test_concurrent_posts_leave_one_review(self):
         with ThreadPoolExecutor(max_workers=2) as pool:

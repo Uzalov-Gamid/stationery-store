@@ -31,7 +31,7 @@ Popup {
     onClosed: draft.clear()
     Connections {
         target: editor.reviews ?? null
-        function onSaved() { editor.close() }
+        function onSaved() { if (editor.visible) editor.close() }
     }
 
     contentItem: Column {
