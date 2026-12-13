@@ -1,0 +1,177 @@
+"""Локальный HTTP-сервис магазина. База доступна только серверу."""
+
+import hmac
+import ipaddress
+import json
+import re
+import socket
+import sqlite3
+from contextlib import closing
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from store import OrderError, get_order, open_store, pack_order, place_order
+
+
+BUYER, STAFF = 1, 2
+MAX_BODY = 64 * 1024
+
+
+class RequestError(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def _checkout(db, user_id, body):
+    if (not isinstance(body, dict) or body.keys() != {"request_id", "items"}
+            or not isinstance(body["request_id"], str) or not body["request_id"].strip()
+            or not isinstance(body["items"], list) or not body["items"]):
+        raise RequestError(400, "Передайте идентификатор запроса и список товаров.")
+
+    quantities, prices = {}, {}
+    for line in body["items"]:
+        if (not isinstance(line, dict)
+                or line.keys() != {"product_id", "quantity", "unit_price_kopecks"}
+                or any(type(value) is not int or not 0 <= value < 2**63
+                       for value in line.values())
+                or not line["product_id"] or not line["quantity"]):
+            raise RequestError(400, "Проверьте код, количество и цену товара.")
+        product_id = line["product_id"]
+        if product_id in quantities:
+            raise RequestError(400, "Товар указан в корзине дважды.")
+        quantities[product_id] = line["quantity"]
+        prices[product_id] = line["unit_price_kopecks"]
+
+    return place_order(db, user_id, quantities, body["request_id"], expected_prices=prices)
+
+
+def _receipt(order):
+    return asdict(order) | {"total_kopecks": order.total_kopecks}
+
+
+class _Handler(BaseHTTPRequestHandler):
+    timeout = 5
+
+    def log_message(self, *args):
+        # Строку запроса и данные авторизации не записываем.
+        pass
+
+    def _reply(self, status, data):
+        payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        if status == 401:
+            self.send_header("WWW-Authenticate", "Bearer")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(payload)
+
+    def send_error(self, code, message=None, explain=None):
+        if code == 501:
+            self._reply(405, {"error": "Метод не поддерживается."})
+        else:
+            self._reply(code, {"error": "Некорректный HTTP-запрос."})
+
+    def _authenticate(self):
+        headers = self.headers.get_all("Authorization", [])
+        if len(headers) == 1 and headers[0].isascii():
+            for token, user_id in self.server.tokens:
+                if hmac.compare_digest(headers[0], "Bearer " + token):
+                    return user_id
+        raise RequestError(401, "Для доступа нужен действующий токен.")
+
+    def _body(self):
+        if self.headers.get_content_type() != "application/json":
+            raise RequestError(415, "Передайте данные в формате JSON.")
+        sizes = self.headers.get_all("Content-Length", [])
+        if ("Transfer-Encoding" in self.headers or len(sizes) != 1
+                or not re.fullmatch("[0-9]+", sizes[0])):
+            raise RequestError(400, "Укажите длину запроса.")
+        if len(sizes[0]) > 10 or int(sizes[0]) > MAX_BODY:
+            raise RequestError(413, "Слишком большой запрос.")
+        try:
+            size = int(sizes[0])
+            payload = self.rfile.read(size)
+            if len(payload) != size:
+                raise RequestError(400, "Запрос получен не полностью.")
+            return json.loads(payload.decode("utf-8"))
+        except (ValueError, RecursionError):
+            raise RequestError(400, "Некорректный JSON.") from None
+
+    def _route(self, user_id):
+        pack = re.fullmatch(r"/orders/([1-9][0-9]{0,18})/pack", self.path)
+        if self.path not in ("/products", "/orders") and not pack:
+            raise RequestError(404, "Адрес не найден.")
+        if self.command == "POST":
+            if self.path == "/products":
+                raise RequestError(405, "Каталог доступен только для чтения.")
+            if user_id != (STAFF if pack else BUYER):
+                raise RequestError(403, "Недостаточно прав для этой операции.")
+            body = self._body()
+            with closing(open_store(self.server.db_path)) as db:
+                if not pack:
+                    return _receipt(_checkout(db, user_id, body))
+                if body != {} or int(pack[1]) >= 2**63:
+                    raise RequestError(400, "Проверьте запрос на сборку заказа.")
+                try:
+                    return _receipt(pack_order(db, user_id, int(pack[1])))
+                except OrderError as exc:
+                    raise RequestError(404, str(exc)) from exc
+
+        if pack:
+            raise RequestError(405, "Для сборки заказа нужен POST.")
+        with closing(open_store(self.server.db_path)) as db:
+            if self.path == "/products":
+                return [dict(row) for row in db.execute(
+                    "SELECT id, sku, name, price_kopecks, stock FROM products ORDER BY id"
+                )]
+            db.execute("BEGIN")
+            orders = db.execute(
+                """SELECT id FROM orders WHERE buyer_id = ? OR ?
+                   ORDER BY created_at DESC, id DESC""", (user_id, user_id == STAFF)
+            )
+            return [_receipt(get_order(db, user_id, row["id"])) for row in orders]
+
+    def do_GET(self):
+        try:
+            result = self._route(self._authenticate())
+        except RequestError as exc:
+            self._reply(exc.status, {"error": str(exc)})
+        except OrderError as exc:
+            self._reply(409, {"error": str(exc)})
+        except UnicodeError:
+            self._reply(400, {"error": "Некорректная кодировка текста."})
+        except sqlite3.Error:
+            self._reply(503, {"error": "База магазина временно недоступна."})
+        else:
+            self._reply(200, result)
+
+    do_POST = do_GET
+
+
+def create_server(db_path: str | Path, buyer_token: str, staff_token: str,
+                  host="127.0.0.1", port=0) -> ThreadingHTTPServer:
+    """Подготовить файловую БД и открыть локальный порт без запуска потока."""
+    address = ipaddress.ip_address("127.0.0.1" if host == "localhost" else host)
+    if not address.is_loopback:
+        raise ValueError("Разрешён только локальный адрес.")
+    if not db_path or str(db_path) == ":memory:":
+        raise ValueError("Укажите файл базы магазина.")
+    if buyer_token == staff_token or any(
+        not isinstance(token, str) or not re.fullmatch("[!-~]+", token)
+        for token in (buyer_token, staff_token)
+    ):
+        raise ValueError("Нужны два разных непустых токена без пробелов.")
+
+    class LocalServer(ThreadingHTTPServer):
+        address_family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
+
+    open_store(db_path).close()
+    server = LocalServer((str(address), port), _Handler)
+    server.db_path = db_path
+    server.tokens = ((buyer_token, BUYER), (staff_token, STAFF))
+    return server
