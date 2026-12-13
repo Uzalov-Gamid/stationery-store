@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="176" viewBox="0 0 200 176">
+  <defs>
+    <linearGradient id="black" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#242b2b"/>
+      <stop offset=".15" stop-color="#4f5654"/>
+      <stop offset=".42" stop-color="#373d3d"/>
+      <stop offset=".94" stop-color="#202424"/>
+      <stop offset="1" stop-color="#121514"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#2f4037"/>
+      <stop offset=".14" stop-color="#657969"/>
+      <stop offset=".47" stop-color="#4b6055"/>
+      <stop offset=".94" stop-color="#364a40"/>
+      <stop offset="1" stop-color="#203029"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" x2="1" y1="0" y2=".38">
+      <stop stop-color="#555853"/>
+      <stop offset=".24" stop-color="#e5e6df"/>
+      <stop offset=".4" stop-color="#878b85"/>
+      <stop offset=".52" stop-color="#fdfdfa"/>
+      <stop offset=".73" stop-color="#9da29b"/>
+      <stop offset=".91" stop-color="#e5e6df"/>
+      <stop offset="1" stop-color="#454b48"/>
+    </linearGradient>
+    <linearGradient id="hinge" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#1b1e1d"/>
+      <stop offset=".32" stop-color="#707471"/>
+      <stop offset=".52" stop-color="#383c39"/>
+      <stop offset="1" stop-color="#191c19"/>
+    </linearGradient>
+    <path id="loop" d="M-25 0 H-30 L-23 -7 H-21 L-12 -43 C-7 -61 7 -61 12 -43 L21 -7 H23 L30 0 H25" fill="none"/>
+    <g id="handle" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#loop" stroke="#53574e" stroke-width="4.3"/>
+      <use xlink:href="#loop" stroke="url(#metal)" stroke-width="3.1"/>
+      <use xlink:href="#loop" x="-.5" y="-.45" stroke="#f8f7ed" stroke-opacity=".81" stroke-width=".95"/>
+      <rect x="-28" y="-3" width="15" height="7" fill="url(#hinge)" rx="1.5"/>
+      <rect x="13" y="-3" width="15" height="7" fill="url(#hinge)" rx="1.5"/>
+    </g>
+    <g id="shadow" fill="#313227">
+      <rect x="-31" y="3" width="67" height="51" rx="6" opacity=".035"/>
+      <rect x="-30" y="3" width="64" height="48" rx="4" opacity=".07"/>
+      <rect x="-29" y="3" width="61" height="45" rx="3" opacity=".16"/>
+      <use xlink:href="#loop" x="2" y="6" stroke="#404234" stroke-width="6" opacity=".045"/>
+      <use xlink:href="#loop" x="1" y="4" stroke="#3d423a" stroke-width="3" opacity=".12"/>
+    </g>
+  </defs>
+  <g transform="translate(61 72) rotate(-23)">
+    <use xlink:href="#shadow"/>
+    <rect x="-29" y="0" width="58" height="45" rx="2" fill="url(#black)"/>
+    <path d="M-27 42 H27 M-28 2 H28" fill="none" stroke="#858781" stroke-width=".8"/>
+    <use xlink:href="#handle"/>
+  </g>
+  <g transform="translate(140 100) rotate(21)">
+    <use xlink:href="#shadow"/>
+    <rect x="-29" y="0" width="58" height="45" rx="2" fill="url(#green)"/>
+    <path d="M-27 42 H27 M-28 2 H28" fill="none" stroke="#a9b5a2" stroke-width=".8"/>
+    <use xlink:href="#handle"/>
+  </g>
+</svg>

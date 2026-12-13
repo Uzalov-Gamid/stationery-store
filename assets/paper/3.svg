@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="176" viewBox="0 0 200 176">
+  <defs>
+    <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ac8d61"/>
+      <stop offset=".34" stop-color="#e8d8ba"/>
+      <stop offset=".7" stop-color="#c9ae85"/>
+      <stop offset="1" stop-color="#a3835a"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#242b2a"/>
+      <stop offset=".2" stop-color="#4c5755"/>
+      <stop offset=".6" stop-color="#2d3937"/>
+      <stop offset="1" stop-color="#212927"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#9d9783"/>
+      <stop offset=".3" stop-color="#f6f1dc"/>
+      <stop offset=".75" stop-color="#b7ae8f"/>
+      <stop offset="1" stop-color="#776c56"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-36 100 88)">
+    <g fill="#2d3025">
+      <rect x="16" y="83" width="177" height="23" rx="8" opacity=".03"/>
+      <rect x="18" y="83" width="174" height="20" rx="6" opacity=".055"/>
+      <path d="M8 92 L32 84 H191 V101 H32Z" opacity=".1"/>
+      <path d="M8 91 L32 84 H191 V99 H32Z" opacity=".14"/>
+    </g>
+    <path d="M6 88 L32 80.5 H45 V95.5 H32Z" fill="url(#wood)"/>
+    <path d="M6 88 L14 85.7 Q15 88 14 90.3Z" fill="url(#graphite)"/>
+    <path d="M17 86 L31 82 M22 87 L30 86 M21 89 L34 90 M25 92 L32 94" stroke="#806648" stroke-width=".4" opacity=".58"/>
+    <path d="M32 80.5 H172 V95.5 H32 Q36 93 29 91 Q34 88 29 85 Q36 83 32 80.5Z" fill="#232b2b"/>
+    <path d="M32 80.5 H172 V85 H29 Q36 83 32 80.5Z" fill="#555e59"/>
+    <path d="M29 85 H172 V91 H29 Q34 88 29 85Z" fill="#363f3b"/>
+    <path d="M33 85 H172" stroke="#93978b" stroke-width=".5"/>
+    <rect x="170" y="80.5" width="2.5" height="15" fill="url(#foil)"/>
+    <path d="M172.5 80.5 H188 Q192 80.5 192 84 V92 Q192 95.5 188 95.5 H172.5Z" fill="url(#graphite)"/>
+    <path d="M145 86 V90 M148.5 86 V90 M145 88 H148.5 M151 90 V86 H153 Q156 86 154 88 Q156 90 153 90Z M151 88 H154" fill="none" stroke="#f1e7ca" stroke-width=".85" stroke-linecap="round"/>
+    <path d="M68 88 H101 M105 88 H114" stroke="#bdb696" stroke-width=".85"/>
+  </g>
+</svg>
