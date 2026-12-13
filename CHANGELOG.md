@@ -2,7 +2,7 @@
 
 ## [1.0.0](https://github.com/Uzalov-Gamid/stationery-store/releases/tag/v1.0.0) · 13 декабря 2026
 
-Первый публичный выпуск «Листа» для macOS на Apple Silicon.
+Первый публичный выпуск «Листа» для Mac с Apple Silicon и macOS 26 или новее.
 
 ### Покупатель
 
