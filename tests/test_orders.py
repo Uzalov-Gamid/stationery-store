@@ -106,3 +106,13 @@ class OrderTests(unittest.TestCase):
             place_order(self.db, BUYER, {NOTEBOOK: 3, PEN: 1}, "same-id")
         self.assertEqual(self.stock(), stock)
         self.assertEqual(get_order(self.db, BUYER, order.id).items, order.items)
+
+    def test_price_check_happens_before_the_sale(self):
+        stock = self.stock()
+        prices = {NOTEBOOK: 6000, PEN: 3400}
+        with self.assertRaisesRegex(OrderError, "Цена"):
+            place_order(self.db, BUYER, self.cart, "quote", expected_prices=prices)
+        self.assert_no_sale(stock)
+        prices[PEN] = 3500
+        order = place_order(self.db, BUYER, self.cart, "quote", expected_prices=prices)
+        self.assertEqual(order.total_kopecks, 15_500)

@@ -71,12 +71,15 @@ def get_order(db: sqlite3.Connection, user_id: int, order_id: int) -> Order:
     return Order(**row, items=tuple(OrderItem(**line) for line in lines))
 
 
-def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: int):
+def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: int,
+             expected_price: int | None):
     product = db.execute(
         "SELECT name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
     ).fetchone()
     if product is None:
         raise OrderError("Один из товаров больше не продаётся.")
+    if expected_price is not None and product["price_kopecks"] != expected_price:
+        raise OrderError(f"Цена товара «{product['name']}» изменилась. Обновите корзину.")
     changed = db.execute(
         "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
         (quantity, product_id, quantity),
@@ -92,11 +95,17 @@ def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: i
 
 
 def place_order(db: sqlite3.Connection, buyer_id: int, items: dict[int, int],
-                request_id: str) -> Order:
+                request_id: str, *, expected_prices: dict[int, int] | None = None) -> Order:
     if not isinstance(request_id, str) or not request_id.strip():
         raise OrderError("Не задан идентификатор запроса.")
     if not isinstance(items, dict) or not items:
         raise OrderError("Добавьте товары в корзину.")
+    if expected_prices is not None and (
+        not isinstance(expected_prices, dict)
+        or expected_prices.keys() != items.keys()
+        or any(type(price) is not int or price < 0 for price in expected_prices.values())
+    ):
+        raise OrderError("Проверьте цены всех товаров в корзине.")
     for product_id, quantity in items.items():
         if type(product_id) is not int or not 0 < product_id < 2**63:
             raise OrderError("Неверный код товара.")
@@ -123,7 +132,8 @@ def place_order(db: sqlite3.Connection, buyer_id: int, items: dict[int, int],
             (buyer_id, request_id),
         )
         for product_id, quantity in items.items():
-            _reserve(db, cursor.lastrowid, product_id, quantity)
+            price = expected_prices[product_id] if expected_prices is not None else None
+            _reserve(db, cursor.lastrowid, product_id, quantity, price)
         return get_order(db, buyer_id, cursor.lastrowid)
 
 
