@@ -227,6 +227,17 @@ def list_reviews(db: sqlite3.Connection, buyer_id: int, product_id: int) -> list
     return _review_rows(db, buyer_id, product_id)
 
 
+def list_my_reviews(db: sqlite3.Connection, buyer_id: int) -> list[dict]:
+    if _role(db, buyer_id) != "buyer":
+        raise OrderError("Отзывы доступны только покупателям.")
+    rows = db.execute(
+        """SELECT product_id, rating, text, created_at FROM reviews
+           WHERE buyer_id = ? ORDER BY created_at DESC, rowid DESC""",
+        (buyer_id,),
+    )
+    return [dict(row) for row in rows]
+
+
 def save_review(db: sqlite3.Connection, buyer_id: int, product_id: int,
                 rating: int, text: str) -> list[dict]:
     if type(rating) is not int or not 1 <= rating <= 5:
