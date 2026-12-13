@@ -1,4 +1,4 @@
-"""Хранение каталога и заказов. Денежные суммы выражены в копейках."""
+"""Хранение каталога, отзывов и заказов. Денежные суммы выражены в копейках."""
 
 import json
 import sqlite3
@@ -6,10 +6,25 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+SCHEMA_VERSION = 4
+ART_SUPPLY_SKUS = frozenset({
+    "4547315355471",  # Цветные карандаши
+    "4550182110982",  # Скетчбук F4
+    "4550344302163",  # Механический карандаш
+    "4550002555771",  # Бумага для оригами
+})
 
 
 class OrderError(ValueError):
     """Понятная покупателю или сотруднику причина отказа."""
+
+
+class ProductNotFound(OrderError):
+    """Товар для отзыва отсутствует в каталоге."""
+
+
+class InvalidReview(OrderError):
+    """Оценка или текст отзыва не прошли проверку."""
 
 
 @dataclass(frozen=True)
@@ -71,36 +86,80 @@ def _catalog():
         raise OrderError("Не удалось загрузить каталог из catalog.json.") from exc
 
 
+def _upgrade_catalog(db: sqlite3.Connection):
+    for column in ("brand", "category", "description"):
+        db.execute(f"ALTER TABLE products ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+
+    # Сначала занимаем свободные ID из каталога. Если ID уже использован
+    # другим товаром, SQLite выделит свободный. Связи заказов сохраняются.
+    taken = {row[0] for row in db.execute("SELECT id FROM products")}
+    for item in sorted(_catalog(), key=lambda p: p["id"] in taken):
+        if item["id"] in taken:
+            item = item | {"id": None}
+        db.execute(
+            """INSERT INTO products
+               (id, sku, name, price_kopecks, stock, brand, category, description)
+               VALUES (:id, :sku, :name, :price_kopecks, :stock, :brand, :category, :description)
+               ON CONFLICT(sku) DO UPDATE SET
+               brand = excluded.brand, category = excluded.category,
+               description = excluded.description""", item
+        )
+
+
+def _install_reviews(db: sqlite3.Connection):
+    db.execute(
+        """CREATE TABLE reviews (
+            product_id INTEGER NOT NULL REFERENCES products(id),
+            buyer_id INTEGER NOT NULL REFERENCES users(id),
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 700),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (product_id, buyer_id)
+        ) STRICT"""
+    )
+
+
 def _upgrade_store(db: sqlite3.Connection):
     with db:
         db.execute("BEGIN IMMEDIATE")
         # Пока ожидали освобождения базы, другой клиент мог закончить обновление.
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 2:
+        if version == SCHEMA_VERSION:
             return
-        if version not in (0, 1):
+        if version not in (0, 1, 2, 3):
             raise OrderError("Версия базы магазина не поддерживается.")
         if version == 0:
             _install_base(db)
 
-        for column in ("brand", "category", "description"):
-            db.execute(f"ALTER TABLE products ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
-
-        # Сначала занимаем свободные ID из каталога. Если ID уже использован
-        # другим товаром, SQLite выделит свободный. Связи заказов сохраняются.
-        taken = {row[0] for row in db.execute("SELECT id FROM products")}
-        for item in sorted(_catalog(), key=lambda p: p["id"] in taken):
-            if item["id"] in taken:
-                item = item | {"id": None}
-            db.execute(
-                """INSERT INTO products
-                   (id, sku, name, price_kopecks, stock, brand, category, description)
-                   VALUES (:id, :sku, :name, :price_kopecks, :stock, :brand, :category, :description)
-                   ON CONFLICT(sku) DO UPDATE SET
-                   brand = excluded.brand, category = excluded.category,
-                   description = excluded.description""", item
+        if version < 2:
+            _upgrade_catalog(db)
+        elif version in (2, 3):
+            # Меняем только прежние описания из поставки. Ручные правки сохраняем.
+            db.executemany(
+                "UPDATE products SET description = ? WHERE sku = ? AND description = ?",
+                [
+                    ("Подставка из прозрачного акрила для карандашей, маркеров и ручек.",
+                     "4550344314241",
+                     "Квадратная подставка из прозрачного акрила для карандашей, маркеров и ручек."),
+                    ("Диспенсер со сменной клеевой лентой. Запасная кассета продаётся отдельно.",
+                     "4550182207873",
+                     "Диспенсер со сменной клеевой лентой шириной 8 мм. "
+                     "Запасная кассета продаётся отдельно."),
+                ],
             )
-        db.execute("PRAGMA user_version = 2")
+
+        if version < 3:
+            _install_reviews(db)
+
+        db.execute(
+            """CREATE TABLE accounts (
+                user_id INTEGER PRIMARY KEY REFERENCES users(id) CHECK (user_id > 2),
+                email TEXT NOT NULL UNIQUE,
+                salt BLOB NOT NULL CHECK (length(salt) = 16),
+                password_hash BLOB NOT NULL CHECK (length(password_hash) = 32)
+            ) STRICT"""
+        )
+        db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
 def open_store(path: str | Path) -> sqlite3.Connection:
@@ -108,7 +167,7 @@ def open_store(path: str | Path) -> sqlite3.Connection:
     db.row_factory = sqlite3.Row
     try:
         db.execute("PRAGMA foreign_keys = ON")
-        if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+        if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
             _upgrade_store(db)
         return db
     except Exception:
@@ -122,6 +181,70 @@ def _role(db: sqlite3.Connection, user_id: int) -> str:
         if user:
             return user["role"]
     raise OrderError("Пользователь не найден.")
+
+
+def _selling_price(sku: str, regular_kopecks: int) -> int:
+    if sku in ART_SUPPLY_SKUS:
+        # Скидка 20% с округлением цены одной штуки до ближайшей копейки.
+        return (regular_kopecks * 80 + 50) // 100
+    return regular_kopecks
+
+
+def list_products(db: sqlite3.Connection) -> list[dict]:
+    products = []
+    for row in db.execute(
+        """SELECT id, sku, name, price_kopecks, stock, brand, category, description
+           FROM products ORDER BY id"""
+    ):
+        product = dict(row)
+        price = _selling_price(row["sku"], row["price_kopecks"])
+        if price < row["price_kopecks"]:
+            product["regular_kopecks"] = row["price_kopecks"]
+            product["price_kopecks"] = price
+        products.append(product)
+    return products
+
+
+def _check_review_access(db: sqlite3.Connection, buyer_id: int, product_id: int):
+    if _role(db, buyer_id) != "buyer":
+        raise OrderError("Отзывы доступны только покупателям.")
+    if (type(product_id) is not int or not 0 < product_id < 2**63
+            or not db.execute("SELECT 1 FROM products WHERE id = ?", (product_id,)).fetchone()):
+        raise ProductNotFound("Товар не найден.")
+
+
+def _review_rows(db: sqlite3.Connection, buyer_id: int, product_id: int) -> list[dict]:
+    rows = db.execute(
+        """SELECT rating, text, created_at, buyer_id = ? AS mine
+           FROM reviews WHERE product_id = ? ORDER BY created_at DESC, rowid DESC""",
+        (buyer_id, product_id),
+    )
+    return [dict(row) | {"mine": bool(row["mine"])} for row in rows]
+
+
+def list_reviews(db: sqlite3.Connection, buyer_id: int, product_id: int) -> list[dict]:
+    _check_review_access(db, buyer_id, product_id)
+    return _review_rows(db, buyer_id, product_id)
+
+
+def save_review(db: sqlite3.Connection, buyer_id: int, product_id: int,
+                rating: int, text: str) -> list[dict]:
+    if type(rating) is not int or not 1 <= rating <= 5:
+        raise InvalidReview("Выберите оценку от 1 до 5.")
+    text = " ".join(text.split()) if isinstance(text, str) else ""
+    if not 1 <= len(text) <= 700 or not text.isprintable():
+        raise InvalidReview("Напишите отзыв длиной от 1 до 700 символов.")
+
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        _check_review_access(db, buyer_id, product_id)
+        db.execute(
+            """INSERT INTO reviews (product_id, buyer_id, rating, text) VALUES (?, ?, ?, ?)
+               ON CONFLICT(product_id, buyer_id) DO UPDATE SET
+               rating = excluded.rating, text = excluded.text, created_at = CURRENT_TIMESTAMP""",
+            (product_id, buyer_id, rating, text),
+        )
+        return _review_rows(db, buyer_id, product_id)
 
 
 def get_order(db: sqlite3.Connection, user_id: int, order_id: int) -> Order:
@@ -141,11 +264,12 @@ def get_order(db: sqlite3.Connection, user_id: int, order_id: int) -> Order:
 def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: int,
              expected_price: int | None):
     product = db.execute(
-        "SELECT name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
+        "SELECT sku, name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
     ).fetchone()
     if product is None:
         raise OrderError("Один из товаров больше не продаётся.")
-    if expected_price is not None and product["price_kopecks"] != expected_price:
+    price = _selling_price(product["sku"], product["price_kopecks"])
+    if expected_price is not None and price != expected_price:
         raise OrderError(f"Цена товара «{product['name']}» изменилась. Обновите корзину.")
     changed = db.execute(
         "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
@@ -157,7 +281,7 @@ def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: i
         """INSERT INTO order_items
            (order_id, product_id, product_name, quantity, unit_price_kopecks)
            VALUES (?, ?, ?, ?, ?)""",
-        (order_id, product_id, product["name"], quantity, product["price_kopecks"]),
+        (order_id, product_id, product["name"], quantity, price),
     )
 
 

@@ -5,16 +5,50 @@ import "Theme.js" as T
 Column {
     id: account
     required property var profile
+    required property var session
+    required property bool canLeave
     signal navigate(int page)
     signal saved()
     spacing: 16
 
-    ShopText {
+    Row {
         width: parent.width
-        text: account.profile?.displayName || "Гость"
-        font.pixelSize: 23
-        font.weight: Font.DemiBold
+        spacing: 16
+        topPadding: 10
+        bottomPadding: 10
+        Rectangle {
+            width: 62
+            height: 62
+            radius: 31
+            color: T.ink
+            ShopText {
+                anchors.centerIn: parent
+                text: Array.from(account.profile?.displayName || account.session?.email || "Г")[0].toUpperCase()
+                color: T.paper
+                font.pixelSize: 24
+                font.weight: Font.DemiBold
+            }
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+            width: parent.width - 80
+            ShopText {
+                width: parent.width
+                text: account.profile?.displayName || (account.session?.email ? "Мой аккаунт" : "Гость")
+                font.pixelSize: 22
+                font.weight: Font.DemiBold
+            }
+            ShopText {
+                objectName: "profile-email"
+                width: parent.width
+                text: account.session?.email || "Гостевой профиль"
+                color: T.muted
+                font.pixelSize: 14
+            }
+        }
     }
+    function refresh() { editor.text = account.profile?.displayName ?? "" }
     Column {
         width: parent.width
         spacing: 8
@@ -102,5 +136,13 @@ Column {
                 onClicked: account.navigate(modelData.page)
             }
         }
+    }
+    StoreButton {
+        objectName: "logout"
+        width: parent.width
+        text: account.session?.email ? "Выйти из аккаунта" : "Войти в аккаунт"
+        enabled: account.canLeave && !account.session?.busy
+        fill: T.surface
+        onClicked: account.session.logout()
     }
 }

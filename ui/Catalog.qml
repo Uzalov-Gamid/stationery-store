@@ -12,7 +12,8 @@ Column {
     property bool searchOpen: false
     property bool listMode: false
     property int sortMode: 0
-    signal showCart()
+    property var feature: null
+    signal openProduct(int productId)
     signal browse()
     signal resetScroll()
     readonly property var categories: ["Все", "Бумага", "Письмо", "Офис", "Хранение"]
@@ -23,6 +24,8 @@ Column {
     readonly property var results: {
         const rows = products.filter(p => {
             if (savedOnly) return favorites.includes(p.id)
+            if (feature && (feature.sku === "feature-sale" ? !p.oldPrice : !feature.skus.includes(p.sku)))
+                return false
             if (category && categories[category] !== p.category) return false
             return !query || normalize([p.name, p.sku, p.brand, p.category, p.description].join(" ")).includes(query)
         })
@@ -48,7 +51,16 @@ Column {
             search.focus = false
         }
     }
+    function showFeature(value) {
+        feature = value
+        searchOpen = false
+        search.clear()
+        category = 0
+        sortMode = 0
+        resetScroll()
+    }
     function reset() {
+        feature = null
         search.clear()
         category = 0
         if (savedOnly) browse()
@@ -68,6 +80,29 @@ Column {
         onClicked: catalog.profile.toggleFavorite(productId)
     }
 
+    Item {
+        visible: !catalog.savedOnly && !!catalog.feature
+        width: parent.width
+        height: 50
+        ShopText {
+            width: parent.width - 44
+            anchors.verticalCenter: parent.verticalCenter
+            text: (catalog.feature?.title ?? "").replace("\n", " ") +
+                  (catalog.feature?.sku === "feature-sale" ? "  −20%" : "")
+            font.weight: Font.DemiBold
+            font.pixelSize: catalog.width < 330 ? 19 : 21
+            font.letterSpacing: -0.5
+        }
+        StoreButton {
+            objectName: "clear-feature"
+            symbol: "close"
+            size: 18
+            anchors.right: parent.right
+            anchors.rightMargin: -10
+            Accessible.name: "Показать весь каталог"
+            onClicked: catalog.showFeature(null)
+        }
+    }
     TextField {
         id: search
         objectName: "search"
@@ -276,8 +311,22 @@ Column {
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                     onClicked: {
                         search.focus = false
-                        detail.productId = card.item.id
-                        detail.open()
+                        catalog.openProduct(card.item.id)
+                    }
+                }
+                Rectangle {
+                    visible: !!card.item.oldPrice
+                    x: card.row ? 0 : 7
+                    y: 9
+                    width: 49
+                    height: 23
+                    color: T.ink
+                    ShopText {
+                        anchors.centerIn: parent
+                        text: "−20%"
+                        color: T.paper
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
                     }
                 }
                 Favorite {
@@ -292,7 +341,7 @@ Column {
                     anchors.bottomMargin: 3
                     height: 48
                     text: card.item.price
-                    visible: !card.item.qty || card.row
+                    visible: (card.item.stock || card.row) && (!card.item.qty || card.row)
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                 }
@@ -340,110 +389,6 @@ Column {
             fill: T.ink
             tint: T.paper
             onClicked: catalog.reset()
-        }
-    }
-
-    Popup {
-        id: detail
-        objectName: "product-detail"
-        property int productId: 0
-        readonly property var product: catalog.products.find(p => p.id === productId)
-        readonly property var item: product ? catalog.withQuantity(product) :
-            ({ id: 0, name: "", sku: "", brand: "", qty: 0, stock: 0, price: "", category: "" })
-        parent: Overlay.overlay
-        x: ((parent?.width ?? width) - width) / 2
-        y: (parent?.height ?? height) - height
-        modal: true
-        focus: true
-        padding: 18
-        bottomPadding: 20 + SafeArea.margins.bottom
-        width: Math.min(430, parent?.width ?? 390)
-        height: Math.min(parent?.height ?? 740, details.implicitHeight + topPadding + bottomPadding)
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        Overlay.modal: Rectangle { color: T.ink; opacity: 0.42 }
-        background: Rectangle { color: T.paper }
-        contentItem: Column {
-            id: details
-            spacing: 12
-            Item {
-                width: parent.width
-                height: Math.min(300, (detail.parent?.height ?? 640) * 0.39)
-                ProductPhoto {
-                    anchors.fill: parent
-                    product: detail.item
-                    shop: catalog.shop
-                }
-                Favorite {
-                    objectName: "detail-favorite"
-                    productId: detail.item.id
-                    anchors.right: parent.right
-                }
-                StoreButton {
-                    objectName: "close-detail"
-                    symbol: "close"
-                    size: 22
-                    Accessible.name: "Закрыть карточку"
-                    onClicked: detail.close()
-                }
-            }
-            Rectangle { width: parent.width; height: 1; color: T.line }
-            ShopText {
-                width: parent.width
-                text: detail.item.brand.toUpperCase() + "     /     " + detail.item.sku
-                color: T.muted
-                font.pixelSize: 12
-                font.letterSpacing: 0.6
-            }
-            ShopText {
-                width: parent.width
-                text: detail.item.name
-                font.pixelSize: 22
-                font.weight: Font.DemiBold
-                wrapMode: Text.Wrap
-            }
-            ShopText {
-                width: parent.width
-                text: detail.item.description ?? ""
-                color: T.muted
-                font.pixelSize: 14
-                lineHeight: 1.15
-                wrapMode: Text.Wrap
-            }
-            RowLayout {
-                width: parent.width
-                ShopText {
-                    Layout.fillWidth: true
-                    text: detail.item.price
-                    font.weight: Font.DemiBold
-                    font.pixelSize: 22
-                }
-                ShopText {
-                    text: detail.item.stock ? "В наличии " + detail.item.stock + " шт." : "Распродано"
-                    font.pixelSize: 14
-                }
-            }
-            RowLayout {
-                width: parent.width
-                spacing: 10
-                QuantityControl {
-                    prefix: "detail-"
-                    primary: true
-                    shop: catalog.shop
-                    product: detail.item
-                    Layout.fillWidth: true
-                }
-                StoreButton {
-                    objectName: "detail-cart"
-                    visible: detail.item.qty > 0
-                    text: "К корзине"
-                    fill: T.ink
-                    tint: T.paper
-                    onClicked: {
-                        detail.close()
-                        catalog.showCart()
-                    }
-                }
-            }
         }
     }
 }

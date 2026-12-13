@@ -12,6 +12,8 @@ Popup {
     x: ((parent?.width ?? width) - width) / 2
     y: (parent?.height ?? height) - height
     modal: true
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 } }
+    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 110 } }
     focus: true
     padding: 18
     bottomPadding: 20 + SafeArea.margins.bottom

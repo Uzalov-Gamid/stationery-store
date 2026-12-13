@@ -15,3 +15,5 @@
 __pycache__/
 *.py[cod]
 *.db-*
+customer.json
+customer-*.json

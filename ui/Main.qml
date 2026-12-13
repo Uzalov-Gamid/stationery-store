@@ -7,7 +7,8 @@ ApplicationWindow {
     required property QtObject shop
     readonly property bool staffOnly: shop?.role === "staff"
     readonly property bool phone: Qt.platform.os === "android" || Qt.platform.os === "ios"
-    property int page: staffOnly ? 3 : 0
+    readonly property bool signedIn: staffOnly || !!shop?.session?.authenticated
+    property int page: staffOnly ? 3 : 6
     property int previousPage: 0
     property alias category: catalog.category
     width: 390
@@ -19,17 +20,37 @@ ApplicationWindow {
     visible: true
     title: staffOnly ? "Лист · Сотрудник" : "Лист · Покупатель"
     color: T.paper
-    Component.onCompleted: shop.visit(page)
+    Component.onCompleted: if (staffOnly) shop.visit(page)
+    Connections {
+        target: win.shop?.session ?? null
+        function onSignedIn() {
+            login.reset()
+            profileView.refresh()
+            win.shop.visit(6)
+            reveal.restart()
+        }
+        function onSignedOut() {
+            timer.stop()
+            win.page = 6
+            win.previousPage = 6
+            scroll.contentY = 0
+            catalog.showFeature(null)
+            home.reset()
+            profileView.refresh()
+            login.reset()
+        }
+    }
     onClosing: shop?.stop()
 
     function navigate(next) {
-        if (staffOnly || ![0, 1, 2, 4, 5].includes(next))
+        if (staffOnly || !signedIn || ![0, 1, 2, 4, 5, 6].includes(next))
             return
         if (next === 5 && page !== 5) previousPage = page
         if (next !== page) {
             scroll.forceActiveFocus()
             page = next
             shop.visit(next)
+            reveal.restart()
             timer.stop()
         }
         scroll.contentY = 0
@@ -46,12 +67,13 @@ ApplicationWindow {
     }
     Shortcut {
         sequences: [StandardKey.Back, "Escape"]
-        enabled: !win.staffOnly && win.page !== 0
-        onActivated: win.navigate(win.page === 5 ? win.previousPage : 0)
+        enabled: win.signedIn && !win.staffOnly && !detail.visible && win.page !== 6
+        onActivated: win.navigate(win.page === 5 ? win.previousPage : 6)
     }
 
     Item {
         id: screen
+        visible: win.signedIn
         objectName: "mobile-viewport"
         width: Math.min(430, parent.width)
         height: parent.height
@@ -61,50 +83,34 @@ ApplicationWindow {
             id: top
             width: parent.width
             height: 60
-            Row {
-                visible: win.page === 0
+            Wordmark {
+                visible: win.page === 0 || win.page === 6
                 x: screen.gutter
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 3
-                    Repeater {
-                        model: 3
-                        Rectangle {
-                            width: 5
-                            height: 22
-                            color: T.ink
-                            transform: Shear { xFactor: -0.22; origin.y: 11 }
-                        }
-                    }
-                }
-                ShopText {
-                    text: "ЛИСТ"
-                    font.pixelSize: 27
-                    font.weight: Font.Black
-                    font.letterSpacing: -1
-                }
             }
             StoreButton {
                 objectName: "toggle-search"
-                visible: win.page === 0
+                visible: win.page === 0 || win.page === 6
                 anchors.right: parent.right
                 anchors.rightMargin: screen.gutter + 34
                 anchors.verticalCenter: parent.verticalCenter
                 Accessible.name: "Поиск"
-                symbol: catalog.searchOpen ? "close" : "search"
+                symbol: win.page === 0 && catalog.searchOpen ? "close" : "search"
                 size: 22
                 onClicked: {
                     scroll.contentY = 0
+                    if (win.page === 6) {
+                        catalog.showFeature(null)
+                        win.navigate(0)
+                    }
                     catalog.toggleSearch()
                 }
             }
             ShopText {
-                visible: win.page !== 0
+                visible: win.page !== 0 && win.page !== 6
                 x: screen.gutter + (win.page === 5 ? 41 : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль"][win.page]
+                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль", ""][win.page]
                 font.pixelSize: 26
                 font.weight: Font.DemiBold
                 font.letterSpacing: -0.5
@@ -162,6 +168,34 @@ ApplicationWindow {
                 id: body
                 width: parent.width - screen.gutter * 2
                 x: screen.gutter
+                transform: Translate { y: (1 - body.opacity) * 12 }
+                NumberAnimation {
+                    id: reveal
+                    target: body
+                    property: "opacity"
+                    from: 0.3
+                    to: 1
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+                Home {
+                    id: home
+                    x: -screen.gutter
+                    width: screen.width
+                    viewport: scroll.height
+                    gutter: screen.gutter
+                    visible: win.page === 6
+                    shop: win.shop
+                    onSelectFeature: feature => {
+                        catalog.showFeature(feature)
+                        win.navigate(0)
+                    }
+                    onBrowse: {
+                        catalog.showFeature(null)
+                        win.navigate(0)
+                    }
+                    onOrders: win.navigate(2)
+                }
                 Catalog {
                     id: catalog
                     visible: win.page === 0 || win.page === 4
@@ -169,11 +203,12 @@ ApplicationWindow {
                     width: parent.width
                     shop: win.shop
                     profile: win.shop?.profile
-                    onShowCart: win.navigate(1)
+                    onOpenProduct: productId => detail.show(productId)
                     onResetScroll: scroll.contentY = 0
                     onBrowse: win.navigate(0)
                 }
                 Cart {
+                    onOpenProduct: productId => detail.show(productId)
                     visible: win.page === 1
                     width: parent.width
                     shop: win.shop
@@ -187,6 +222,9 @@ ApplicationWindow {
                     onBrowse: win.navigate(0)
                 }
                 Profile {
+                    id: profileView
+                    session: win.shop?.session
+                    canLeave: !win.shop?.busy
                     visible: win.page === 5
                     width: parent.width
                     profile: win.shop?.profile
@@ -232,26 +270,44 @@ ApplicationWindow {
             width: parent.width
             currentPage: win.page
             count: win.shop?.count ?? 0
-            onNavigate: page => win.navigate(page)
-        }
-        Rectangle {
-            visible: timer.running
-            color: T.ink
-            radius: 2
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: purchaseBar.top
-            anchors.bottomMargin: 12
-            width: Math.min(parent.width - 36, tip.implicitWidth + 32)
-            height: tip.height + 24
-            ShopText {
-                id: tip
-                anchors.centerIn: parent
-                width: parent.width - 32
-                color: T.paper
-                wrapMode: Text.Wrap
-                horizontalAlignment: Text.AlignHCenter
+            onNavigate: page => {
+                if (page === 0 && catalog.feature) catalog.showFeature(null)
+                win.navigate(page)
             }
-            Timer { id: timer; interval: 2400 }
         }
+        ProductPage {
+            id: detail
+            shop: win.shop
+            onShowCart: win.navigate(1)
+        }
+    }
+
+    SignIn {
+        id: login
+        visible: !win.signedIn
+        width: screen.width
+        height: parent.height
+        anchors.horizontalCenter: parent.horizontalCenter
+        shop: win.shop
+    }
+
+    Rectangle {
+        visible: timer.running
+        color: T.ink
+        radius: 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: win.signedIn ? bottom.height + purchaseBar.height + 12 : 12
+        width: Math.min(screen.width - 36, tip.implicitWidth + 32)
+        height: tip.height + 24
+        ShopText {
+            id: tip
+            anchors.centerIn: parent
+            width: parent.width - 32
+            color: T.paper
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+        Timer { id: timer; interval: 2400 }
     }
 }

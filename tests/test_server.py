@@ -55,7 +55,10 @@ class ServerTests(unittest.TestCase):
                     "price_kopecks": 6000, "stock": 24}
         self.assertEqual({key: products[0][key] for key in original}, original)
         for product in products:
-            self.assertEqual(set(product), {*original, "brand", "category", "description"})
+            fields = {*original, "brand", "category", "description"}
+            if product["id"] in (9, 12, 14, 33):
+                fields.add("regular_kopecks")
+            self.assertEqual(set(product), fields)
             self.assertTrue(product["category"])
             self.assertTrue(product["description"])
         order = self.request(self.buyer, "/orders", self.cart)
@@ -74,6 +77,46 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(packed, order | {"status": "packed"})
         self.assertEqual(self.request(self.buyer, "/orders"), [packed])
         self.assertEqual(self.request(self.staff, path, {}), packed)
+
+    def test_art_supplies_sale_is_applied_once_and_frozen_on_receipt(self):
+        products = self.request(self.buyer, "/products")
+        sale = {p["id"]: (p["regular_kopecks"], p["price_kopecks"])
+                for p in products if "regular_kopecks" in p}
+        self.assertEqual(sale, {9: (119000, 95200), 12: (89000, 71200),
+                                14: (37000, 29600), 33: (36000, 28800)})
+        cart = {"request_id": "art", "items": [
+            {"product_id": 1, "quantity": 1, "unit_price_kopecks": 6000},
+            {"product_id": 9, "quantity": 2, "unit_price_kopecks": 119000},
+        ]}
+        self.request(self.buyer, "/orders", cart, 409)
+        self.assertEqual(self.request(self.buyer, "/products"), products)
+        cart["items"][1]["unit_price_kopecks"] = 95200
+        order = self.request(self.buyer, "/orders", cart)
+        self.assertEqual(order["items"][1]["unit_price_kopecks"], 95200)
+        self.assertEqual(order["total_kopecks"], 196400)
+        with closing(open_store(self.path)) as db:
+            row = db.execute("SELECT price_kopecks, stock FROM products WHERE id = 9").fetchone()
+            self.assertEqual(tuple(row), (119000, 10))
+            db.execute("UPDATE products SET price_kopecks = 99000 WHERE id = 9")
+        self.request(self.buyer, "/orders", cart | {"request_id": "stale"}, 409)
+        self.assertEqual(self.request(self.buyer, "/orders", cart), order)
+        self.assertEqual(self.request(self.staff, "/orders"), [order])
+
+    def test_offer_follows_sku_when_product_id_changes_and_rounds_per_unit(self):
+        with closing(open_store(self.path)) as db:
+            db.execute("UPDATE products SET id = 42, price_kopecks = 1001 WHERE id = 9")
+            db.execute("""INSERT INTO products (id, sku, name, price_kopecks, stock)
+                          VALUES (9, 'LOCAL', 'Папка', 1001, 5)""")
+        products = {p["id"]: p for p in self.request(self.buyer, "/products")}
+        self.assertNotIn("regular_kopecks", products[9])
+        self.assertEqual(products[9]["price_kopecks"], 1001)
+        self.assertEqual(products[42]["regular_kopecks"], 1001)
+        self.assertEqual(products[42]["price_kopecks"], 801)
+        order = self.request(self.buyer, "/orders", {"request_id": "reassigned", "items": [
+            {"product_id": 42, "quantity": 3, "unit_price_kopecks": 801},
+            {"product_id": 9, "quantity": 1, "unit_price_kopecks": 1001},
+        ]})
+        self.assertEqual(order["total_kopecks"], 3404)
 
     def test_order_from_expanded_catalog(self):
         products = self.request(self.buyer, "/products")

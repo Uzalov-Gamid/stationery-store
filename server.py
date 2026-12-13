@@ -11,7 +11,11 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from store import OrderError, get_order, open_store, pack_order, place_order
+from accounts import EmailTaken, InvalidAccount, LoginFailed, Sessions, login, register
+from store import (
+    InvalidReview, OrderError, ProductNotFound, get_order, list_products, list_reviews,
+    open_store, pack_order, place_order, save_review,
+)
 
 
 BUYER, STAFF = 1, 2
@@ -78,10 +82,14 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _authenticate(self):
         headers = self.headers.get_all("Authorization", [])
-        if len(headers) == 1 and headers[0].isascii():
-            for token, user_id in self.server.tokens:
-                if hmac.compare_digest(headers[0], "Bearer " + token):
-                    return user_id
+        if len(headers) == 1 and headers[0].isascii() and headers[0].startswith("Bearer "):
+            token = headers[0].removeprefix("Bearer ")
+            for key, user_id in self.server.tokens:
+                if hmac.compare_digest(token, key):
+                    return user_id, token
+            user_id = self.server.sessions.buyer(token)
+            if user_id is not None:
+                return user_id, token
         raise RequestError(401, "Для доступа нужен действующий токен.")
 
     def _body(self):
@@ -102,14 +110,65 @@ class _Handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             raise RequestError(400, "Некорректный JSON.") from None
 
-    def _route(self, user_id):
+    def _account(self, user_id, token):
+        if self.command != "POST":
+            raise RequestError(405, "Для этой операции нужен POST.")
+        if self.path == "/logout":
+            if user_id in (BUYER, STAFF):
+                raise RequestError(403, "Выйти можно только из аккаунта покупателя.")
+            if self._body() != {}:
+                raise RequestError(400, "Для выхода передайте пустой объект.")
+            self.server.sessions.end(token)
+            return {}
+
+        if user_id != BUYER:
+            raise RequestError(403, "Вход и регистрация доступны в гостевом режиме.")
+        body = self._body()
+        if not isinstance(body, dict) or body.keys() != {"email", "password"}:
+            raise RequestError(400, "Передайте почту и пароль.")
+        action = register if self.path == "/register" else login
+        try:
+            with closing(open_store(self.server.db_path)) as db:
+                buyer_id, email = action(db, body["email"], body["password"])
+        except InvalidAccount as exc:
+            raise RequestError(400, str(exc)) from exc
+        except LoginFailed as exc:
+            raise RequestError(401, str(exc)) from exc
+        except EmailTaken as exc:
+            raise RequestError(409, str(exc)) from exc
+        return {"token": self.server.sessions.start(buyer_id), "email": email, "id": buyer_id}
+
+    def _reviews(self, user_id, product_id):
+        if user_id == STAFF:
+            raise RequestError(403, "Отзывы доступны только покупателям.")
+        body = None
+        if self.command == "POST":
+            body = self._body()
+            if not isinstance(body, dict) or body.keys() != {"rating", "text"}:
+                raise RequestError(400, "Передайте оценку и текст отзыва.")
+        with closing(open_store(self.server.db_path)) as db:
+            try:
+                if body is None:
+                    return list_reviews(db, user_id, product_id)
+                return save_review(db, user_id, product_id, body["rating"], body["text"])
+            except ProductNotFound as exc:
+                raise RequestError(404, str(exc)) from exc
+            except InvalidReview as exc:
+                raise RequestError(400, str(exc)) from exc
+
+    def _route(self, user_id, token):
+        if self.path in ("/register", "/login", "/logout"):
+            return self._account(user_id, token)
+        reviews = re.fullmatch(r"/products/([1-9][0-9]{0,18})/reviews", self.path)
+        if reviews:
+            return self._reviews(user_id, int(reviews[1]))
         pack = re.fullmatch(r"/orders/([1-9][0-9]{0,18})/pack", self.path)
         if self.path not in ("/products", "/orders") and not pack:
             raise RequestError(404, "Адрес не найден.")
         if self.command == "POST":
             if self.path == "/products":
                 raise RequestError(405, "Каталог доступен только для чтения.")
-            if user_id != (STAFF if pack else BUYER):
+            if bool(pack) != (user_id == STAFF):
                 raise RequestError(403, "Недостаточно прав для этой операции.")
             body = self._body()
             with closing(open_store(self.server.db_path)) as db:
@@ -126,10 +185,7 @@ class _Handler(BaseHTTPRequestHandler):
             raise RequestError(405, "Для сборки заказа нужен POST.")
         with closing(open_store(self.server.db_path)) as db:
             if self.path == "/products":
-                return [dict(row) for row in db.execute(
-                    """SELECT id, sku, name, price_kopecks, stock, brand, category, description
-                       FROM products ORDER BY id"""
-                )]
+                return list_products(db)
             db.execute("BEGIN")
             orders = db.execute(
                 """SELECT id FROM orders WHERE buyer_id = ? OR ?
@@ -139,7 +195,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
-            result = self._route(self._authenticate())
+            result = self._route(*self._authenticate())
         except RequestError as exc:
             self._reply(exc.status, {"error": str(exc)})
         except OrderError as exc:
@@ -175,4 +231,5 @@ def create_server(db_path: str | Path, buyer_token: str, staff_token: str,
     server = LocalServer((str(address), port), _Handler)
     server.db_path = db_path
     server.tokens = ((buyer_token, BUYER), (staff_token, STAFF))
+    server.sessions = Sessions()
     return server
