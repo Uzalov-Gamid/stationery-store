@@ -50,7 +50,9 @@ class ClientTests(unittest.TestCase):
                 self.assertIsNotNone(self.call(buyer, pack, {})[1])
                 self.assertEqual(self.call(staff, pack, {})[0]["status"], "packed")
             with local_service(path) as (url, new_key, _):
-                self.assertIsNotNone(self.call(StoreClient(url, buyer_key), "/orders")[1])
-                orders, error = self.call(StoreClient(url, new_key), "/orders")
+                old_client = StoreClient(url, buyer_key)
+                new_client = StoreClient(url, new_key)
+                self.assertIsNotNone(self.call(old_client, "/orders")[1])
+                orders, error = self.call(new_client, "/orders")
                 self.assertIsNone(error)
                 self.assertEqual(orders[0]["status"], "packed")
