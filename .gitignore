@@ -1,0 +1,11 @@
+# Материалы колледжа и заполненные бланки хранятся локально.
+/docs/materials/
+/docs/submission/
+/docs/private/
+.DS_Store
+~$*
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
