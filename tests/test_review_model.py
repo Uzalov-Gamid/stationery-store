@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import Mock
 
-from reviews import Reviews
+from reviews import MyReviews, Reviews
 
 
 OTHER = {
@@ -94,3 +94,61 @@ class ReviewModelTests(unittest.TestCase):
         self.client.request.assert_called_once()
         self.assertFalse(self.model.busy)
         self.assertEqual(self.model.rows, [])
+
+
+class MyReviewsTests(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.model = MyReviews(self.client)
+        self.row = {"product_id": 7, "rating": 4, "text": "Тонкая линия.",
+                    "created_at": "2026-12-12 23:30:00"}
+
+    def refresh(self):
+        self.model.refresh()
+        route, callback, body = self.client.request.call_args.args
+        self.assertEqual(route, "/me/reviews")
+        self.assertIsNone(body)
+        self.assertTrue(self.model.busy)
+        self.assertEqual(self.model.error, "")
+        return callback
+
+    def test_refresh_keeps_product_and_local_date_until_new_rows_arrive(self):
+        self.refresh()([self.row], None)
+        local = datetime(2026, 12, 12, 23, 30, tzinfo=timezone.utc).astimezone()
+        expected = [self.row | {"dateLabel": local.strftime("%d.%m.%Y")}]
+        changed = Mock()
+        self.model.rowsChanged.connect(changed)
+        received = self.refresh()
+        self.assertEqual(self.model.rows, expected)
+        received([self.row], None)
+        self.refresh()(None, "Нет связи.")
+        self.assertEqual(self.model.rows, expected)
+        self.assertEqual(self.model.error, "Нет связи.")
+        changed.assert_not_called()
+        self.refresh()([], None)
+        self.assertEqual(self.model.rows, [])
+        self.assertFalse(self.model.busy)
+        changed.assert_called_once_with()
+
+    def test_clear_discards_old_account_rows_errors_and_pending_requests(self):
+        self.refresh()([self.row], None)
+        self.refresh()(None, "Нет связи.")
+        self.model.clear()
+        self.assertEqual(self.model.rows, [])
+        self.assertEqual(self.model.error, "")
+        old_account = self.refresh()
+        self.model.clear()
+        self.assertFalse(self.model.busy)
+        current_account = self.refresh()
+        old_account([self.row], None)
+        self.assertEqual(self.model.rows, [])
+        self.assertTrue(self.model.busy)
+        current_account([self.row | {"product_id": 12}], None)
+        self.assertEqual(self.model.rows[0]["product_id"], 12)
+
+    def test_newest_refresh_wins_when_responses_arrive_out_of_order(self):
+        earlier = self.refresh()
+        self.refresh()([self.row | {"rating": 5}], None)
+        earlier([self.row], None)
+        self.assertEqual(self.model.rows[0]["rating"], 5)
+        self.assertFalse(self.model.busy)

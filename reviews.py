@@ -1,4 +1,4 @@
-"""Отзывы о товаре, открытом в окне покупателя."""
+"""Отзывы в карточке товара и в профиле покупателя."""
 
 from datetime import datetime, timezone
 
@@ -11,16 +11,15 @@ def _review(row):
     return {**row, "dateLabel": created.astimezone().strftime("%d.%m.%Y")}
 
 
-class Reviews(QObject):
+class _ReviewList(QObject):
     rowsChanged = Signal()
     busyChanged = Signal()
     errorChanged = Signal()
-    saved = Signal()
 
     def __init__(self, client, parent=None):
         super().__init__(parent)
         self._client = client
-        self._product_id = 0
+        self._route = None
         self._version = 0
         self._rows = []
         self._busy = False
@@ -48,24 +47,18 @@ class Reviews(QObject):
         if old_error != error:
             self.errorChanged.emit()
 
-    @Slot(int)
-    def load(self, product_id):
-        self._request(product_id)
+    @Slot()
+    def clear(self):
+        self._version += 1
+        self._route = None
+        self._update([], False, "")
 
-    @Slot(int, str)
-    def submit(self, rating, text):
-        if self._product_id > 0 and not self._busy:
-            self._request(self._product_id, {"rating": rating, "text": text})
-
-    def _request(self, product_id, body=None):
-        # Код товара может совпасть при переходе из A в B и обратно в A.
+    def _request(self, route, body=None, on_success=None):
+        # URL может совпасть после смены аккаунта или возврата к товару.
         self._version += 1
         version = self._version
-        previous = self._rows if product_id == self._product_id else []
-        self._product_id = product_id
-        if product_id <= 0:
-            self._update([], False, "")
-            return
+        previous = self._rows if route == self._route else []
+        self._route = route
 
         def received(rows, error):
             if version != self._version:
@@ -74,8 +67,30 @@ class Reviews(QObject):
                 self._update(previous, False, error)
                 return
             self._update([_review(row) for row in rows], False, "")
-            if body is not None and version == self._version:
-                self.saved.emit()
+            if on_success is not None and version == self._version:
+                on_success()
 
         self._update(previous, True, "")
-        self._client.request(f"/products/{product_id}/reviews", received, body)
+        self._client.request(route, received, body)
+
+
+class Reviews(_ReviewList):
+    saved = Signal()
+
+    @Slot(int)
+    def load(self, product_id):
+        if product_id <= 0:
+            self.clear()
+            return
+        self._request(f"/products/{product_id}/reviews")
+
+    @Slot(int, str)
+    def submit(self, rating, text):
+        if self._route and not self._busy:
+            self._request(self._route, {"rating": rating, "text": text}, self.saved.emit)
+
+
+class MyReviews(_ReviewList):
+    @Slot()
+    def refresh(self):
+        self._request("/me/reviews")
