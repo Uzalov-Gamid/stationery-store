@@ -14,7 +14,7 @@ Column {
         Glyph {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "bag"
-            tint: T.pine
+            tint: T.ink
             width: 40
             height: width
         }
@@ -28,7 +28,7 @@ Column {
             objectName: "browse-cart"
             anchors.horizontalCenter: parent.horizontalCenter
             text: "В каталог"
-            fill: T.pine
+            fill: T.ink
             tint: T.paper
             onClicked: cart.browse()
         }
@@ -45,14 +45,12 @@ Column {
                 y: 12
                 height: 100
                 width: row.width < 330 ? 82 : 100
-                color: T.surface
-                radius: 9
-                Image {
+                color: T.paper
+                radius: 2
+                ProductPhoto {
                     anchors.fill: parent
-                    anchors.margins: 4
-                    source: "../assets/paper/" + row.modelData.id + ".svg"
-                    sourceSize: Qt.size(400, 352)
-                    fillMode: Image.PreserveAspectFit
+                    product: row.modelData
+                    shop: cart.shop
                 }
             }
             Item {

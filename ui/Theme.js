@@ -1,13 +1,12 @@
 .pragma library
 
-// Бумага, графит и тёмная зелень. Остальные тона — их смеси.
-const paper = "#FCFBF7"
-const ink = "#222823"
-const pine = "#1A5541"
-const surface = "#F0EFE9"
-const muted = "#676F67"
-const line = "#DDDFD6"
-const soft = "#E6EEE7"
+// Белая бумага, чёрная краска и нейтральные серые тона.
+const paper = "#FFFFFF"
+const ink = "#101113"
+const surface = "#F5F5F5"
+const muted = "#64666A"
+const line = "#E0E0E0"
+const soft = "#EFEFF0"
 
 const icons = {
     grid: "M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z",
@@ -22,5 +21,7 @@ const icons = {
     back: "M20 12H4m7-7-7 7 7 7",
     next: "m9 5 7 7-7 7",
     check: "m4 12 5 5 11-11",
-    leaf: "M3 19V12C3 5 9 2 21 2v7c0 8-7 11-16 11M2 22 17 7M8 16v-5m4 1h5"
+    sort: "M3 6h18M3 12h12M3 18h6",
+    rows: "M3 5h4v4H3zM11 7h10M3 15h4v4H3zM11 17h10",
+    filter: "M3 6h4m4 0h10M3 17h10m4 0h4M7 3v6m10 5v6"
 }

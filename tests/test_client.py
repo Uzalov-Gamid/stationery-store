@@ -38,7 +38,8 @@ class ClientTests(unittest.TestCase):
                 staff = StoreClient(url, staff_key)
                 products, error = self.call(buyer, "/products")
                 self.assertIsNone(error)
-                self.assertEqual(len(products), 6)
+                self.assertEqual(len(products), 36)
+                self.assertTrue(products[-1]["category"])
                 order, error = self.call(buyer, "/orders", {
                     "request_id": "check",
                     "items": [{"product_id": 1, "quantity": 2, "unit_price_kopecks": 6000}],

@@ -44,7 +44,7 @@ class WindowTestCase(unittest.TestCase):
         for window in self.windows:
             window.resize(390, 780)
             self.assertTrue(QTest.qWaitForWindowExposed(window))
-        self.until(lambda: len(self.shop.products) == 6)
+        self.until(lambda: len(self.shop.products) == 36)
 
     def until(self, condition):
         for _ in range(150):
@@ -72,6 +72,7 @@ class ShopWindowTests(WindowTestCase):
     def test_search_and_filter_reset(self):
         self.window.resize(390, 780)
         QTest.qWait(30)
+        self.click("toggle-search")
         search = self.controls()["search"]
         search.setProperty("text", "nb 48")
         self.until(lambda: "add-2" not in self.controls())
@@ -85,12 +86,12 @@ class ShopWindowTests(WindowTestCase):
         self.assertIn("add-2", self.controls())
 
     def test_buyer_can_order_but_cannot_pack(self):
-        self.click("add-1")
-        self.click("increase-1")
-        self.click("add-2")
+        self.click("add-7")
+        self.click("increase-7")
+        self.click("add-8")
         self.click("cart")
         self.assertEqual(self.shop.count, 3)
-        self.assertEqual(self.shop.total, "155 ₽")
+        self.assertEqual(self.shop.total, "2 130 ₽")
         self.click("checkout")
         self.until(lambda: self.window.property("page") == 2 and self.shop.orders)
         self.assertEqual(self.shop.count, 0)
@@ -103,11 +104,11 @@ class ShopWindowTests(WindowTestCase):
         self.assertFalse(self.shop.orders[0]["packed"])
 
     def test_favorite_and_local_profile(self):
-        self.click("favorite-1")
-        self.assertEqual(self.shop.profile.favorites, [1])
+        self.click("favorite-7")
+        self.assertEqual(self.shop.profile.favorites, [7])
         self.click("page-4")
-        self.assertIn("add-1", self.controls())
-        self.assertNotIn("add-2", self.controls())
+        self.assertIn("add-7", self.controls())
+        self.assertNotIn("add-8", self.controls())
         self.click("profile")
         self.controls()["customer-name"].setProperty("text", "  Ирина  ")
         self.click("save-profile")
@@ -115,20 +116,20 @@ class ShopWindowTests(WindowTestCase):
         self.click("back-profile")
         self.assertEqual(self.window.property("page"), 4)
         self.assertEqual(self.controls()["profile"].property("text"), "И")
-        self.click("favorite-1")
+        self.click("favorite-7")
         self.assertEqual(self.shop.profile.favorites, [])
         self.click("reset-filters")
         self.assertEqual(self.window.property("page"), 0)
 
     def test_product_sheet_to_cart(self):
-        self.click("details-2")
-        self.until(lambda: "detail-add-2" in self.controls())
+        self.click("details-8")
+        self.until(lambda: "detail-add-8" in self.controls())
         self.click("detail-favorite")
-        self.click("detail-add-2")
+        self.click("detail-add-8")
         self.click("detail-cart")
         self.assertEqual(self.window.property("page"), 1)
-        self.assertEqual(self.shop.profile.favorites, [2])
-        self.assertEqual(self.shop.total, "35 ₽")
+        self.assertEqual(self.shop.profile.favorites, [8])
+        self.assertEqual(self.shop.total, "1 490 ₽")
 
     def test_phone_viewport_and_fixed_navigation(self):
         for width, height in [(340, 580), (360, 720), (390, 844), (430, 900)]:
@@ -154,23 +155,43 @@ class ShopWindowTests(WindowTestCase):
                 self.click("browse-cart")
 
     def test_sold_out_product_has_no_add_button(self):
-        self.shop.catalog[1]["stock"] = 0
-        self.shop.changed.emit()
-        self.until(lambda: "add-1" not in self.controls())
+        self.shop.catalog[7]["stock"] = 0
+        self.shop.inventoryChanged.emit()
+        self.until(lambda: "add-7" not in self.controls())
         QTest.qWait(35)
-        self.click("details-1")
-        self.assertFalse(self.controls()["detail-add-1"].isEnabled())
+        self.click("details-7")
+        self.assertFalse(self.controls()["detail-add-7"].isEnabled())
         self.assertEqual(self.shop.count, 0)
         self.click("close-detail")
+
+    def test_catalog_views_price_order_and_sku(self):
+        self.assertEqual(self.controls()["result-count"].property("text"), "36 товаров")
+        self.click("view-mode")
+        self.click("sort")
+        self.click("sort-2")
+        self.click("add-20")
+        self.assertEqual(self.shop.total, "2 290 ₽")
+        self.click("toggle-search")
+        search = self.controls()["search"]
+        search.setProperty("text", self.shop.catalog[36]["sku"])
+        self.until(lambda: "add-7" not in self.controls())
+        self.assertEqual(self.controls()["result-count"].property("text"), "1 товар")
+        QTest.qWait(40)
+        self.click("add-36")
+        self.assertEqual(self.shop.total, "2 600 ₽")
+        self.click("toggle-search")
+        self.click("filter-4")
+        self.assertIn("details-20", self.controls())
+        self.assertNotIn("details-36", self.controls())
 
     def test_compact_cart(self):
         self.window.resize(390, 780)
         QTest.qWait(30)
         self.click("filter-2")
-        self.click("add-2")
+        self.click("add-9")
         self.click("cart")
-        self.assertEqual(self.shop.total, "35 ₽")
-        self.click("decrease-2")
+        self.assertEqual(self.shop.total, "1 190 ₽")
+        self.click("decrease-9")
         self.assertEqual(self.shop.count, 0)
 
 
@@ -182,14 +203,14 @@ class PairedWindowTests(WindowTestCase):
         self.assertIsNone(buyer.staff)
         self.assertIsNone(staff.buyer)
         self.assertNotIn("page-3", self.controls())
-        self.click("add-1")
-        self.click("increase-1")
-        self.click("add-2")
+        self.click("add-7")
+        self.click("increase-7")
+        self.click("add-8")
         self.click("cart")
         self.click("checkout")
         self.until(lambda: staff.orders and buyer.orders)
         self.assertEqual(staff.orders, buyer.orders)
-        self.assertEqual(staff.orders[0]["total"], "155 ₽")
+        self.assertEqual(staff.orders[0]["total"], "2 130 ₽")
         self.assertFalse(buyer.orders[0]["packed"])
         self.assertNotIn("pack-1", self.controls())
 

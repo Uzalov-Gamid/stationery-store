@@ -1,6 +1,7 @@
 """Магазин «Лист». Витрина и сборка обращаются к общей службе заказов."""
 
 import argparse
+import json
 import sys
 from contextlib import ExitStack
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 
 from client import StoreClient, local_service
 from preferences import CustomerPreferences
+from photos import PhotoCache
 
 ROOT = Path(__file__).parent
 
@@ -41,13 +43,15 @@ def receipt(order):
 
 class Shop(QObject):
     changed = Signal()
+    inventoryChanged = Signal()
     ordersChanged = Signal()
     busyChanged = Signal()
     purchased = Signal()
     message = Signal(str)
     orderUpdated = Signal()
 
-    def __init__(self, base_url, *, buyer_token=None, staff_token=None, profile_path=None):
+    def __init__(self, base_url, *, buyer_token=None, staff_token=None,
+                 profile_path=None, cache_dir=None):
         super().__init__()
         if bool(buyer_token) == bool(staff_token):
             raise ValueError("Для окна магазина нужна ровно одна роль.")
@@ -58,6 +62,14 @@ class Shop(QObject):
             self._profile.error.connect(self.message)
         self.buyer = StoreClient(base_url, buyer_token, self) if buyer_token else None
         self.staff = StoreClient(base_url, staff_token, self) if staff_token else None
+        self._photos = None
+        self._illustrations = {}
+        if buyer_token:
+            products = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+            self._illustrations = {p["sku"]: p["id"] for p in products if not p["image"]}
+            if cache_dir is not None:
+                self._photos = PhotoCache(cache_dir, self)
+                self._photos.prepare(products)
         self.cart = {}
         self.catalog = {}
         self.request_id = uuid4().hex
@@ -74,6 +86,10 @@ class Shop(QObject):
     def profile(self):
         return self._profile
 
+    @Property(QObject, constant=True)
+    def photos(self):
+        return self._photos
+
     @Property(str, constant=True)
     def role(self):
         return "buyer" if self.buyer else "staff"
@@ -88,7 +104,11 @@ class Shop(QObject):
 
     @Slot()
     def stop(self):
+        if self._closed:
+            return
         self._closed = True
+        if self._photos is not None:
+            self._photos.stop()
         self._version += 1
         self.poll.stop()
 
@@ -123,8 +143,11 @@ class Shop(QObject):
                     self._orders = latest
                     self.ordersChanged.emit()
             else:
-                self.catalog = {p["id"]: p for p in rows}
-                self.changed.emit()
+                catalog = {p["id"]: p for p in rows}
+                if catalog != self.catalog:
+                    self.catalog = catalog
+                    self.inventoryChanged.emit()
+                    self.changed.emit()
 
         client.request("/orders" if self.page in (2, 3) else "/products", received)
 
@@ -132,11 +155,24 @@ class Shop(QObject):
     def orders(self):
         return self._orders
 
+    def _product(self, p):
+        return {**p, "price": rubles(p["price_kopecks"]),
+                "illustration": self._illustrations.get(p["sku"], 0)}
+
+    @Property("QVariantList", notify=inventoryChanged)
+    def inventory(self):
+        # Изменение количества не пересоздаёт карточки и не сбрасывает прокрутку.
+        return sorted((self._product(p) for p in self.catalog.values()),
+                      key=lambda item: bool(item["illustration"]))
+
+    @Property("QVariantMap", notify=changed)
+    def quantities(self):
+        return {str(pid): qty for pid, qty in self.cart.items()}
+
     @Property("QVariantList", notify=changed)
     def products(self):
         return [
-            {**p, "price": rubles(p["price_kopecks"]),
-             "qty": self.cart.get(pid, 0),
+            {**self._product(p), "qty": self.cart.get(pid, 0),
              "subtotal": rubles(p["price_kopecks"] * self.cart.get(pid, 0))}
             for pid, p in self.catalog.items()
         ]
@@ -221,8 +257,8 @@ def load_window(shop):
     return engine
 
 
-def open_windows(url, buyer_key, staff_key, pair, profile_path=None):
-    buyer = Shop(url, buyer_token=buyer_key, profile_path=profile_path)
+def open_windows(url, buyer_key, staff_key, pair, profile_path=None, cache_dir=None):
+    buyer = Shop(url, buyer_token=buyer_key, profile_path=profile_path, cache_dir=cache_dir)
     shops = [buyer]
     if pair:
         staff = Shop(url, staff_token=staff_key)
@@ -273,7 +309,8 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
         service = stack.enter_context(local_service(folder / "store.sqlite3"))
         profile = None if args.demo else folder / "customer.json"
-        shops, engines = open_windows(*service, args.pair, profile)
+        cache_dir = Path(QStandardPaths.writableLocation(QStandardPaths.CacheLocation)) / "catalog"
+        shops, engines = open_windows(*service, args.pair, profile, cache_dir)
         try:
             return app.exec()
         finally:
