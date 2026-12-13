@@ -5,6 +5,7 @@ Item {
     id: photo
     required property var product
     required property var shop
+    property bool framed: false
     readonly property string local: shop?.photos?.urls[product.sku] ?? ""
     readonly property string asset: product.illustration
         ? "../assets/paper/" + product.illustration + ".svg" : local
@@ -12,7 +13,7 @@ Item {
         id: image
         objectName: "photo-" + photo.product.id
         anchors.fill: parent
-        anchors.margins: Math.round(Math.min(parent.width, parent.height) * 0.045)
+        anchors.margins: photo.framed ? 0 : Math.round(Math.min(parent.width, parent.height) * 0.045)
         source: photo.asset
         fillMode: Image.PreserveAspectFit
         sourceSize: Qt.size(500, 500)
