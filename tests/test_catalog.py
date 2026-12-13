@@ -40,7 +40,7 @@ class CatalogTests(unittest.TestCase):
             receipt = place_order(db, 1, {1: 2}, "old")
             db.execute("UPDATE products SET price_kopecks = 7300 WHERE id = 1")
         with closing(open_store(self.path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM products").fetchone()[0], 36)
             product = db.execute("SELECT * FROM products WHERE id = 1").fetchone()
             self.assertEqual((product["stock"], product["price_kopecks"]), (22, 7300))

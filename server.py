@@ -11,7 +11,10 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from store import OrderError, get_order, open_store, pack_order, place_order
+from store import (
+    InvalidReview, OrderError, ProductNotFound, get_order, list_reviews, open_store,
+    pack_order, place_order, save_review,
+)
 
 
 BUYER, STAFF = 1, 2
@@ -102,7 +105,28 @@ class _Handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             raise RequestError(400, "Некорректный JSON.") from None
 
+    def _reviews(self, user_id, product_id):
+        if user_id != BUYER:
+            raise RequestError(403, "Отзывы доступны только покупателям.")
+        body = None
+        if self.command == "POST":
+            body = self._body()
+            if not isinstance(body, dict) or body.keys() != {"rating", "text"}:
+                raise RequestError(400, "Передайте оценку и текст отзыва.")
+        with closing(open_store(self.server.db_path)) as db:
+            try:
+                if body is None:
+                    return list_reviews(db, user_id, product_id)
+                return save_review(db, user_id, product_id, body["rating"], body["text"])
+            except ProductNotFound as exc:
+                raise RequestError(404, str(exc)) from exc
+            except InvalidReview as exc:
+                raise RequestError(400, str(exc)) from exc
+
     def _route(self, user_id):
+        reviews = re.fullmatch(r"/products/([1-9][0-9]{0,18})/reviews", self.path)
+        if reviews:
+            return self._reviews(user_id, int(reviews[1]))
         pack = re.fullmatch(r"/orders/([1-9][0-9]{0,18})/pack", self.path)
         if self.path not in ("/products", "/orders") and not pack:
             raise RequestError(404, "Адрес не найден.")
