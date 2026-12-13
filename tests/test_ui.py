@@ -388,7 +388,7 @@ class PairedWindowTests(WindowTestCase):
         self.assertEqual(staff.orders[0]["total"], "952 ₽")
         self.window = self.windows[1]
         self.click("pack-1")
-        self.until(lambda: buyer.orders[0]["packed"])
+        self.until(lambda: buyer.orders[0]["packed"] and staff.orders[0]["packed"])
         self.assertEqual(buyer.orders, staff.orders)
 
     def test_order_moves_between_windows(self):
