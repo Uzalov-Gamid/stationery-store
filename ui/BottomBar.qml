@@ -14,7 +14,8 @@ Rectangle {
         width: parent.width
         height: 70
         Repeater {
-            model: [{ page: 0, icon: "grid", label: "Каталог" },
+            model: [{ page: 6, icon: "home", label: "Главная" },
+                    { page: 0, icon: "grid", label: "Каталог" },
                     { page: 4, icon: "heart", label: "Избранное" },
                     { page: 1, icon: "bag", label: "Корзина" },
                     { page: 2, icon: "box", label: "Заказы" }]
@@ -23,7 +24,7 @@ Rectangle {
                 required property var modelData
                 readonly property bool active: bar.currentPage === modelData.page
                 objectName: modelData.page === 1 ? "cart" : "page-" + modelData.page
-                width: bar.width / 4
+                width: bar.width / 5
                 height: parent.height
                 padding: 0
                 Accessible.name: modelData.label + (modelData.page === 1 ? " " + bar.count : "")
@@ -33,7 +34,8 @@ Rectangle {
                 background: Rectangle {
                     color: tab.down || tab.visualFocus ? T.soft : "transparent"
                     Rectangle {
-                        visible: tab.active
+                        opacity: tab.active ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 190 } }
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 24
                         height: 2
@@ -59,6 +61,16 @@ Rectangle {
                         height: 19
                         radius: 2
                         color: T.ink
+                        Connections {
+                            target: bar
+                            function onCountChanged() { if (bar.count > 0) pulse.restart() }
+                        }
+                        SequentialAnimation on scale {
+                            id: pulse
+                            running: false
+                            NumberAnimation { to: 1.18; duration: 90 }
+                            NumberAnimation { to: 1; duration: 145; easing.type: Easing.OutQuad }
+                        }
                         ShopText {
                             id: badge
                             anchors.centerIn: parent
@@ -73,7 +85,7 @@ Rectangle {
                         y: 42
                         text: tab.modelData.label
                         horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: 12
+                        font.pixelSize: bar.width < 375 ? 10 : 11
                         font.weight: tab.active ? Font.DemiBold : Font.Normal
                         color: tab.active ? T.ink : T.muted
                     }

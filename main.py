@@ -17,8 +17,9 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from client import StoreClient, local_service
-from preferences import CustomerPreferences
 from photos import PhotoCache
+from reviews import Reviews
+from session import Session
 
 ROOT = Path(__file__).parent
 
@@ -49,42 +50,102 @@ class Shop(QObject):
     purchased = Signal()
     message = Signal(str)
     orderUpdated = Signal()
+    profileChanged = Signal()
 
     def __init__(self, base_url, *, buyer_token=None, staff_token=None,
                  profile_path=None, cache_dir=None):
         super().__init__()
         if bool(buyer_token) == bool(staff_token):
             raise ValueError("Для окна магазина нужна ровно одна роль.")
-        self._profile = CustomerPreferences(profile_path) if buyer_token else None
-        if self._profile is not None:
-            # Профиль принадлежит клиенту и живёт до закрытия его окна.
-            self._profile.setParent(self)
-            self._profile.error.connect(self.message)
         self.buyer = StoreClient(base_url, buyer_token, self) if buyer_token else None
         self.staff = StoreClient(base_url, staff_token, self) if staff_token else None
+        self._session = Session(self.buyer, profile_path, self) if self.buyer else None
+        self._reviews = Reviews(self.buyer, self) if self.buyer else None
+        if self._session:
+            self._session.message.connect(self.message)
+            self._session.profileChanged.connect(self.profileChanged)
+            self._session.signedIn.connect(self._restore_cart)
+            self._session.signedOut.connect(self._reset)
+        self._features = []
+        self._details = {}
+        self._gallery = {}
         self._photos = None
         self._illustrations = {}
         if buyer_token:
-            products = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+            def read(name):
+                return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+            products = read("catalog.json")
+            self._features = read("features.json")
+            self._details = read("details.json")
+            self._gallery = read("gallery.json")
             self._illustrations = {p["sku"]: p["id"] for p in products if not p["image"]}
             if cache_dir is not None:
                 self._photos = PhotoCache(cache_dir, self)
-                self._photos.prepare(products)
+                self._photos.prepare(self._features + products)
+        self._carts = {}
+        self._owner = None
         self.cart = {}
         self.catalog = {}
         self.request_id = uuid4().hex
         self._orders = []
         self._busy = False
-        self.page = 3 if not self.buyer else 0
+        self.page = 3 if not self.buyer else 6
         self._version = 0
         self._closed = False
         self.poll = QTimer(self)
         self.poll.setInterval(3000)
         self.poll.timeout.connect(self.refresh)
 
+    def _restore_cart(self):
+        # Корзина живёт до закрытия приложения и принадлежит одному профилю.
+        self._owner = self.profile
+        self.cart, self.request_id = self._carts.pop(self._owner, ({}, uuid4().hex))
+        self.changed.emit()
+
+    def _reset(self):
+        self._version += 1
+        self.poll.stop()
+        self._reviews.load(0)
+        if self.cart:
+            self._carts[self._owner] = self.cart, self.request_id
+        self._owner = None
+        self.cart = {}
+        self.request_id = uuid4().hex
+        self._orders = []
+        self.page = 6
+        self._set_busy(False)
+        self.ordersChanged.emit()
+        self.changed.emit()
+
     @Property(QObject, constant=True)
+    def session(self):
+        return self._session
+
+    @Property(QObject, notify=profileChanged)
     def profile(self):
-        return self._profile
+        return self._session.profile if self._session else None
+
+    @Property(QObject, constant=True)
+    def reviews(self):
+        return self._reviews
+
+    @Property("QVariantList", constant=True)
+    def features(self):
+        return self._features
+
+    @Slot(int)
+    def openProduct(self, product_id):
+        if not self._session or not self._session.authenticated:
+            return
+        product = self.catalog.get(product_id)
+        if product and self._photos:
+            sku = product["sku"]
+            self._photos.prepare([
+                {"sku": f"{sku}-{i}", "image": url}
+                for i, url in enumerate(self._gallery.get(sku, []))
+            ])
+        self._reviews.load(product_id if product else 0)
 
     @Property(QObject, constant=True)
     def photos(self):
@@ -114,7 +175,7 @@ class Shop(QObject):
 
     @Slot(int)
     def visit(self, page):
-        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5)):
+        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5, 6)):
             return
         self.page = page
         if page in (2, 3):
@@ -126,7 +187,7 @@ class Shop(QObject):
     @Slot()
     def refresh(self):
         self._version += 1
-        if self._closed or self.page == 5:
+        if self._closed or self.page == 5 or (self.buyer and not self._session.authenticated):
             return
         version = self._version
         client = self.staff if self.page == 3 else self.buyer
@@ -156,8 +217,12 @@ class Shop(QObject):
         return self._orders
 
     def _product(self, p):
+        sku = p["sku"]
         return {**p, "price": rubles(p["price_kopecks"]),
-                "illustration": self._illustrations.get(p["sku"], 0)}
+                "oldPrice": rubles(p["regular_kopecks"]) if "regular_kopecks" in p else "",
+                "facts": self._details.get(sku, []),
+                "angles": [f"{sku}-{i}" for i in range(len(self._gallery.get(sku, [])))],
+                "illustration": self._illustrations.get(sku, 0)}
 
     @Property("QVariantList", notify=inventoryChanged)
     def inventory(self):
@@ -188,7 +253,8 @@ class Shop(QObject):
 
     @Slot(int, int)
     def change(self, product_id, delta):
-        if self.busy or product_id not in self.catalog or delta not in (-1, 1):
+        if (self.busy or not self.buyer or not self._session.authenticated
+                or product_id not in self.catalog or delta not in (-1, 1)):
             return
         quantity = self.cart.get(product_id, 0) + delta
         if delta > 0 and quantity > self.catalog[product_id]["stock"]:
@@ -203,7 +269,7 @@ class Shop(QObject):
 
     @Slot()
     def checkout(self):
-        if self.busy or not self.buyer or not self.cart:
+        if self.busy or not self.buyer or not self._session.authenticated or not self.cart:
             return
         if self.cart.keys() - self.catalog.keys():
             self.message.emit("Товар снят с продажи. Обновите корзину.")

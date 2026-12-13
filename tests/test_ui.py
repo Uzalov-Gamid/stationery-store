@@ -1,8 +1,11 @@
 """Проверка видимого пути от каталога до собранного заказа без записи на диск."""
 
 import os
+import sqlite3
 import unittest
+from contextlib import closing
 from pathlib import Path
+from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -32,10 +35,12 @@ def setUpModule():
 
 class WindowTestCase(unittest.TestCase):
     pair = False
+    open_catalog = True
 
     def setUp(self):
         directory = self.enterContext(TemporaryDirectory())
-        self.service = self.enterContext(local_service(Path(directory) / "shop.db"))
+        self.database = Path(directory) / "shop.db"
+        self.service = self.enterContext(local_service(self.database))
         self.shops, self.engines = open_windows(*self.service, self.pair)
         self.windows = [engine.rootObjects()[0] for engine in self.engines]
         self.shop = self.shops[0]
@@ -44,7 +49,12 @@ class WindowTestCase(unittest.TestCase):
         for window in self.windows:
             window.resize(390, 780)
             self.assertTrue(QTest.qWaitForWindowExposed(window))
-        self.until(lambda: len(self.shop.products) == 36)
+        self.assertIn("auth-guest", self.controls())
+        if self.open_catalog:
+            self.click("auth-guest")
+            self.until(lambda: len(self.shop.products) == 36)
+            self.assertEqual(self.window.property("page"), 6)
+            self.click("page-0")
 
     def until(self, condition):
         for _ in range(150):
@@ -59,13 +69,81 @@ class WindowTestCase(unittest.TestCase):
                 middle = QPointF(item.width() / 2, item.height() / 2)
                 QTest.mouseClick(self.window, Qt.LeftButton, Qt.NoModifier,
                                  item.mapToScene(middle).toPoint())
-                QTest.qWait(30)
+                animated = ("details-", "close-detail", "detail-cart", "sort", "submit-review")
+                QTest.qWait(240 if name.startswith(animated) else 35)
                 return
         self.fail(f"Кнопка {name} не найдена")
 
     def controls(self):
         return {item.objectName(): item for item in visible_items(self.window.contentItem())
                 if item.objectName()}
+
+
+class SignInTests(WindowTestCase):
+    open_catalog = False
+
+    def fill(self, password):
+        self.controls()["auth-email"].setProperty("text", "buyer@example.org")
+        self.controls()["auth-password"].setProperty("text", password)
+        self.click("auth-submit")
+        self.until(lambda: not self.shop.session.busy)
+
+    def test_registration_guest_and_returning_account(self):
+        self.assertNotIn("cart", self.controls())
+        self.assertNotIn("details-7", self.controls())
+        password = token_urlsafe()
+        self.click("auth-switch")
+        self.fill(password)
+        self.until(lambda: len(self.shop.products) == 36)
+        self.assertEqual(self.window.property("page"), 6)
+        self.click("page-0")
+        self.click("favorite-7")
+        self.click("add-7")
+        request_id = self.shop.request_id
+        self.click("profile")
+        self.assertEqual(self.controls()["profile-email"].property("text"), "buyer@example.org")
+        self.controls()["customer-name"].setProperty("text", "Анна")
+        self.click("save-profile")
+        self.click("logout")
+        self.until(lambda: not self.shop.session.authenticated)
+        self.assertEqual(self.controls()["auth-password"].property("text"), "")
+        self.fill(token_urlsafe())
+        self.assertIn("auth-error", self.controls())
+        self.click("auth-guest")
+        self.assertEqual(self.shop.count, 0)
+        self.assertEqual(self.shop.profile.favorites, [])
+        self.click("page-0")
+        self.click("add-8")
+        self.click("profile")
+        self.assertEqual(self.controls()["customer-name"].property("text"), "")
+        self.click("logout")
+        self.fill(password)
+        self.assertTrue(self.shop.session.authenticated)
+        self.assertEqual(self.shop.cart, {7: 1})
+        self.assertEqual(self.shop.request_id, request_id)
+        self.assertEqual(self.shop.profile.favorites, [7])
+        self.assertEqual(self.shop.profile.displayName, "Анна")
+        self.click("profile")
+        self.click("logout")
+        self.until(lambda: not self.shop.session.authenticated)
+        self.click("auth-guest")
+        self.assertEqual(self.shop.cart, {8: 1})
+
+    def test_home_features_and_global_search(self):
+        self.window.resize(340, 520)
+        QTest.qWait(50)
+        self.click("auth-guest")
+        self.until(lambda: len(self.shop.products) == 36)
+        self.assertIn("stories", self.controls())
+        self.assertNotIn("details-7", self.controls())
+        self.click("feature-notes")
+        self.assertIn("details-31", self.controls())
+        self.assertNotIn("details-8", self.controls())
+        self.click("clear-feature")
+        self.assertEqual(self.controls()["result-count"].property("text"), "36 товаров")
+        self.click("page-6")
+        self.click("toggle-search")
+        self.assertIn("search", self.controls())
 
 
 class ShopWindowTests(WindowTestCase):
@@ -121,7 +199,35 @@ class ShopWindowTests(WindowTestCase):
         self.click("reset-filters")
         self.assertEqual(self.window.property("page"), 0)
 
-    def test_product_sheet_to_cart(self):
+    def test_rating_and_review_can_be_revised_and_do_not_leak_between_items(self):
+        self.click("details-7")
+        self.until(lambda: not self.shop.reviews.busy)
+        self.click("see-reviews")
+        QTest.qWait(390)
+        for index, text in [(3, "<b>Отзыв</b>"), (5, "Хорошая бумага")]:
+            self.click("write-review")
+            QTest.qWait(190)
+            if index == 3:
+                self.assertFalse(self.controls()["submit-review"].isEnabled())
+            self.click(f"rating-{index}")
+            self.controls()["review-input"].setProperty("text", text)
+            self.click("submit-review")
+            self.until(lambda: not self.shop.reviews.busy)
+            QTest.qWait(440)
+            self.assertEqual(len(self.shop.reviews.rows), 1)
+            self.assertEqual(self.shop.reviews.rows[0]["rating"], index)
+            self.assertEqual(self.controls()["my-review"].property("text"), text)
+        self.click("close-detail")
+        self.click("details-8")
+        self.until(lambda: not self.shop.reviews.busy)
+        self.assertFalse(self.shop.reviews.rows)
+        self.assertNotIn("my-review", self.controls())
+        self.click("close-detail")
+        self.click("details-7")
+        self.until(lambda: bool(self.shop.reviews.rows))
+        self.assertEqual(self.controls()["my-review"].property("text"), "Хорошая бумага")
+
+    def test_product_page_to_cart(self):
         self.click("details-8")
         self.until(lambda: "detail-add-8" in self.controls())
         self.click("detail-favorite")
@@ -155,8 +261,9 @@ class ShopWindowTests(WindowTestCase):
                 self.click("browse-cart")
 
     def test_sold_out_product_has_no_add_button(self):
-        self.shop.catalog[7]["stock"] = 0
-        self.shop.inventoryChanged.emit()
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("UPDATE products SET stock = 0 WHERE id = 7")
+        self.shop.refresh()
         self.until(lambda: "add-7" not in self.controls())
         QTest.qWait(35)
         self.click("details-7")
@@ -190,13 +297,31 @@ class ShopWindowTests(WindowTestCase):
         self.click("filter-2")
         self.click("add-9")
         self.click("cart")
-        self.assertEqual(self.shop.total, "1 190 ₽")
+        self.assertEqual(self.shop.total, "952 ₽")
         self.click("decrease-9")
         self.assertEqual(self.shop.count, 0)
 
 
 class PairedWindowTests(WindowTestCase):
     pair = True
+
+    def test_featured_price_survives_checkout_and_packing(self):
+        buyer, staff = self.shops
+        self.click("page-6")
+        self.click("feature-sale")
+        self.assertEqual(self.controls()["result-count"].property("text"), "4 товара")
+        self.click("details-9")
+        self.assertEqual(self.controls()["detail-price"].property("text"), "952 ₽")
+        self.click("detail-add-9")
+        self.click("detail-cart")
+        self.assertEqual(buyer.total, "952 ₽")
+        self.click("checkout")
+        self.until(lambda: buyer.orders and staff.orders)
+        self.assertEqual(staff.orders[0]["total"], "952 ₽")
+        self.window = self.windows[1]
+        self.click("pack-1")
+        self.until(lambda: buyer.orders[0]["packed"])
+        self.assertEqual(buyer.orders, staff.orders)
 
     def test_order_moves_between_windows(self):
         buyer, staff = self.shops

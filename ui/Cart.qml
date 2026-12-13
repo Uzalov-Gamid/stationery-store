@@ -5,6 +5,7 @@ Column {
     id: cart
     required property var shop
     signal browse()
+    signal openProduct(int productId)
 
     Column {
         visible: !cart.shop?.count
@@ -52,6 +53,12 @@ Column {
                     product: row.modelData
                     shop: cart.shop
                 }
+                StoreButton {
+                    anchors.fill: parent
+                    objectName: "cart-detail-" + row.modelData.id
+                    Accessible.name: row.modelData.name
+                    onClicked: cart.openProduct(row.modelData.id)
+                }
             }
             Item {
                 x: row.width < 330 ? 94 : 114
@@ -66,7 +73,7 @@ Column {
                 }
                 ShopText {
                     y: 40
-                    text: row.modelData.price + " за шт."
+                    text: row.modelData.price + " за шт." + (row.modelData.oldPrice ? "    −20%" : "")
                     font.pixelSize: 13
                     color: T.muted
                 }
