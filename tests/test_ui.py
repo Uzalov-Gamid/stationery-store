@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
@@ -87,6 +88,27 @@ class SignInTests(WindowTestCase):
         self.controls()["auth-password"].setProperty("text", password)
         self.click("auth-submit")
         self.until(lambda: not self.shop.session.busy)
+
+    def test_provider_placeholders_preserve_form_without_signing_in(self):
+        request = self.enterContext(patch("client.StoreClient.request"))
+        providers = {"auth-google": "Google", "auth-apple": "Apple", "auth-yandex": "Яндекс"}
+        for mode in ("Войти", "Зарегистрироваться"):
+            email, password = "buyer@example.org", token_urlsafe()
+            self.controls()["auth-email"].setProperty("text", email)
+            self.controls()["auth-password"].setProperty("text", password)
+            for button, provider in providers.items():
+                with self.subTest(mode=mode, provider=provider):
+                    self.click(button)
+                    form = self.controls()
+                    self.assertIn(provider, form["auth-provider-hint"].property("text"))
+                    self.assertEqual(form["auth-submit"].property("text"), mode)
+                    self.assertEqual(form["auth-email"].property("text"), email)
+                    self.assertEqual(form["auth-password"].property("text"), password)
+                    self.assertFalse(self.shop.session.authenticated)
+                    self.assertFalse(self.shop.session.busy)
+                    request.assert_not_called()
+            self.click("auth-switch")
+            self.assertNotIn("auth-provider-hint", self.controls())
 
     def test_registration_guest_and_returning_account(self):
         self.assertNotIn("cart", self.controls())
