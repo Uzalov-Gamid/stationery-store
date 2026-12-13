@@ -10,7 +10,9 @@ ApplicationWindow {
     minimumWidth: 340
     minimumHeight: 520
     visible: true
-    title: "Лист — магазин канцтоваров"
+    readonly property bool staffOnly: shop?.role === "staff"
+    readonly property bool buyerOnly: shop?.role === "buyer"
+    title: staffOnly ? "Лист · Сотрудник" : buyerOnly ? "Лист · Покупатель" : "Лист · Магазин канцтоваров"
     color: "#f6f7fa"
 
     readonly property color ink: "#182337"
@@ -18,25 +20,19 @@ ApplicationWindow {
     readonly property color blue: "#224edb"
     readonly property bool compact: width < 720
     readonly property int marginX: compact ? 16 : 40
-    readonly property var papers: ["#e8efff", "#e4f1f4", "#fff0d6", "#f7e7ed", "#ebe9f8", "#e4f3ea"]
-    readonly property var categories: [1, 2, 2, 1, 3, 3]
-    readonly property var captions: ["В клетку  ·  A5", "Шариковая  ·  0,5 мм", "Графитовый  ·  HB",
-                                     "Самоклеящиеся  ·  76 мм", "Металл  ·  12 шт.", "Для графита  ·  1 шт."]
-    property int page: 0
-    property int category: 0
-    property var orders: []
+    property int page: staffOnly ? 3 : 0
+    property alias category: catalog.category
+    readonly property var orders: win.shop?.orders ?? []
+    Component.onCompleted: shop.visit(page)
 
     function navigate(next) {
         page = next
-        shop.refresh()
+        shop.visit(next)
         scroll.contentY = 0
     }
     Connections {
         target: win.shop
-        function onChanged() {
-            if (win.page >= 2)
-                win.orders = win.shop.history(win.page === 3)
-        }
+        function onPurchased() { win.navigate(2) }
         function onMessage(message) {
             tip.text = message
             timeout.restart()
@@ -49,79 +45,11 @@ ApplicationWindow {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
-    component Action: Button {
-        id: action
-        property color fill: "transparent"
-        property color tint: win.ink
-        property int size: 14
-        implicitHeight: 40
-        implicitWidth: Math.max(40, contentItem.implicitWidth + 30)
-        opacity: enabled ? 1 : 0.48
-        HoverHandler { cursorShape: Qt.PointingHandCursor }
-        background: Rectangle {
-            radius: 11
-            color: action.down ? Qt.darker(action.fill, 1.13) : action.fill
-            border.width: action.visualFocus ? 2 : 0
-            border.color: "#7ba2ff"
-            Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: "#152852"
-                opacity: action.hovered ? 0.065 : 0
-            }
-        }
-        contentItem: LabelText {
-            text: action.text
-            color: action.tint
-            font.pixelSize: action.size
-            font.weight: Font.DemiBold
-            horizontalAlignment: Text.AlignHCenter
-        }
-    }
-    component Stepper: Rectangle {
-        id: stepper
-        required property var product
-        color: "#edf2ff"
-        radius: 10
-        implicitHeight: 36
-        implicitWidth: 104
-        RowLayout {
-            anchors.fill: parent
-            spacing: 0
-            Action {
-                objectName: "decrease-" + stepper.product.id
-                text: "−"
-                Accessible.name: "Убрать одну штуку · " + stepper.product.name
-                size: 20
-                tint: win.blue
-                implicitWidth: 34
-                implicitHeight: 36
-                onClicked: win.shop.change(stepper.product.id, -1)
-            }
-            LabelText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: stepper.product.qty
-                color: win.blue
-                font.bold: true
-            }
-            Action {
-                objectName: "increase-" + stepper.product.id
-                text: "+"
-                Accessible.name: "Добавить ещё · " + stepper.product.name
-                size: 20
-                tint: win.blue
-                implicitWidth: 34
-                implicitHeight: 36
-                enabled: stepper.product.qty < stepper.product.stock
-                onClicked: win.shop.change(stepper.product.id, 1)
-            }
-        }
-    }
+    component Action: StoreButton {}
 
     header: Rectangle {
         color: "white"
-        height: win.compact ? 112 : 76
+        height: win.compact ? (win.staffOnly ? 65 : 112) : 76
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e5e9ef" }
         Row {
             x: win.marginX
@@ -156,11 +84,12 @@ ApplicationWindow {
             LabelText { text: "Лист"; font.pixelSize: 26; font.bold: true; height: 34 }
         }
         Row {
+            visible: !win.staffOnly
             x: win.compact ? (parent.width - width) / 2 : win.marginX + 152
             y: win.compact ? 62 : 18
             spacing: 3
             Repeater {
-                model: ["Каталог", "Мои заказы", "Сборка"]
+                model: win.buyerOnly ? ["Каталог", "Мои заказы"] : ["Каталог", "Мои заказы", "Сборка"]
                 Action {
                     required property int index
                     required property string modelData
@@ -175,6 +104,7 @@ ApplicationWindow {
         }
         Action {
             objectName: "cart"
+            visible: !win.staffOnly
             anchors.right: parent.right
             anchors.rightMargin: win.marginX
             y: win.compact ? 12 : 18
@@ -182,6 +112,15 @@ ApplicationWindow {
             tint: "white"
             text: "Корзина   ·   " + (win.shop?.count ?? 0)
             onClicked: win.navigate(1)
+        }
+        LabelText {
+            visible: win.staffOnly
+            anchors.right: parent.right
+            anchors.rightMargin: win.marginX
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Сотрудник   ·   " + win.orders.filter(o => !o.packed).length + " к сборке"
+            color: win.blue
+            font.weight: Font.DemiBold
         }
     }
 
@@ -199,119 +138,19 @@ ApplicationWindow {
             x: win.marginX
             y: win.compact ? 16 : 27
             spacing: win.compact ? 15 : 23
-            Item {
-                width: parent.width
-                height: heading.height + (win.compact && filters.visible ? 52 : 0)
-                LabelText {
-                    id: heading
-                    text: ["Каталог", "Корзина", "Мои заказы", "Сборка заказов"][win.page]
-                    font.pixelSize: win.compact ? 26 : 33
-                    font.weight: Font.Bold
-                    height: 42
-                }
-                Row {
-                    id: filters
-                    visible: win.page === 0
-                    x: win.compact ? 0 : parent.width - width
-                    y: win.compact ? 52 : 3
-                    spacing: 5
-                    Repeater {
-                        model: ["Все", "Бумага", "Письмо", "Аксессуары"]
-                        Action {
-                            required property int index
-                            required property string modelData
-                            objectName: "filter-" + index
-                            text: modelData
-                            implicitWidth: contentItem.implicitWidth + (win.compact ? 16 : 26)
-                            implicitHeight: 36
-                            fill: win.category === index ? win.ink : "white"
-                            tint: win.category === index ? "white" : win.muted
-                            size: win.compact ? 12 : 14
-                            onClicked: win.category = index
-                        }
-                    }
-                }
-            }
-
-            Grid {
-                id: grid
+            Catalog {
+                id: catalog
                 visible: win.page === 0
                 width: parent.width
-                columns: width < 485 ? 1 : width < 790 ? 2 : 3
-                spacing: 18
-                Repeater {
-                    model: win.shop?.products ?? []
-                    Rectangle {
-                        id: card
-                        required property var modelData
-                        readonly property int variant: (modelData.id - 1) % 6
-                        visible: !win.category || win.categories[variant] === win.category
-                        color: "white"
-                        radius: 19
-                        border.color: "#e6e9f0"
-                        width: (grid.width - grid.spacing * (grid.columns - 1)) / grid.columns
-                        height: 280
-                        Rectangle {
-                            id: cover
-                            x: 10
-                            y: 10
-                            width: parent.width - 20
-                            height: 148
-                            radius: 13
-                            color: win.papers[card.variant]
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: 5
-                                source: "../assets/" + (card.variant + 1) + ".svg"
-                                fillMode: Image.PreserveAspectFit
-                                sourceSize.width: 440
-                                sourceSize.height: 280
-                            }
-                        }
-                        LabelText {
-                            x: 18; y: 172
-                            width: card.width - 36
-                            text: card.modelData.name
-                            font.pixelSize: 17
-                            font.weight: Font.DemiBold
-                        }
-                        LabelText {
-                            x: 18; y: 198
-                            width: card.width - 36
-                            text: win.captions[card.variant]
-                            color: win.muted
-                            font.pixelSize: 13
-                        }
-                        LabelText {
-                            x: 18; y: 228; height: 36
-                            font.pixelSize: 20
-                            font.weight: Font.Bold
-                            text: card.modelData.price
-                        }
-                        Action {
-                            objectName: "add-" + card.modelData.id
-                            anchors.right: parent.right
-                            anchors.rightMargin: 16
-                            y: 228
-                            implicitHeight: 36
-                            implicitWidth: 110
-                            visible: !card.modelData.qty
-                            enabled: card.modelData.stock > 0
-                            text: enabled ? "+  В корзину" : "Нет в наличии"
-                            size: 13
-                            fill: "#edf2ff"
-                            tint: win.blue
-                            onClicked: win.shop.change(card.modelData.id, 1)
-                        }
-                        Stepper {
-                            product: card.modelData
-                            anchors.right: parent.right
-                            anchors.rightMargin: 16
-                            y: 228
-                            visible: card.modelData.qty > 0
-                        }
-                    }
-                }
+                shop: win.shop
+                onShowCart: win.navigate(1)
+            }
+            LabelText {
+                visible: win.page !== 0
+                text: ["", "Корзина", "Мои заказы", "Сборка заказов"][win.page]
+                font.pixelSize: win.compact ? 26 : 33
+                font.weight: Font.Bold
+                height: 42
             }
 
             Column {
@@ -345,15 +184,16 @@ ApplicationWindow {
                             color: win.muted
                             font.pixelSize: 13
                         }
-                        Stepper {
+                        QuantityControl {
+                            shop: win.shop
                             x: win.compact ? 18 : parent.width - 260
-                            y: win.compact ? 68 : 27
+                            y: win.compact ? 63 : 23
                             product: line.modelData
                         }
                         LabelText {
                             anchors.right: parent.right
                             anchors.rightMargin: 22
-                            y: win.compact ? 75 : 34
+                            y: win.compact ? 74 : 34
                             text: line.modelData.subtotal
                             font.weight: Font.Bold
                             font.pixelSize: 18
@@ -371,12 +211,12 @@ ApplicationWindow {
                     }
                     Action {
                         objectName: "checkout"
-                        text: "Оформить заказ"
+                        text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
                         fill: win.blue
                         tint: "white"
                         implicitHeight: 46
-                        enabled: (win.shop?.count ?? 0) > 0
-                        onClicked: if (win.shop.checkout()) win.navigate(2)
+                        enabled: (win.shop?.count ?? 0) > 0 && !win.shop?.busy
+                        onClicked: win.shop.checkout()
                     }
                 }
             }
@@ -432,6 +272,7 @@ ApplicationWindow {
                                 objectName: "pack-" + receipt.modelData.id
                                 visible: win.page === 3 && !receipt.modelData.packed
                                 text: "Заказ собран"
+                                enabled: !win.shop?.busy
                                 fill: win.blue
                                 tint: "white"
                                 onClicked: win.shop.pack(receipt.modelData.id)
@@ -448,7 +289,15 @@ ApplicationWindow {
                     text: win.page === 1 ? "Корзина пока пуста" : "Заказов пока нет"
                     color: win.muted
                 }
-                Action { text: "Перейти в каталог"; fill: win.blue; tint: "white"; onClicked: win.navigate(0) }
+                LabelText {
+                    visible: win.staffOnly
+                    width: parent.width
+                    text: "Оформите заказ в окне покупателя. Он появится здесь автоматически."
+                    wrapMode: Text.Wrap
+                    font.pixelSize: 15
+                    color: win.muted
+                }
+                Action { visible: !win.staffOnly; text: "Перейти в каталог"; fill: win.blue; tint: "white"; onClicked: win.navigate(0) }
             }
         }
     }
