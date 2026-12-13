@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="176" viewBox="0 0 200 176">
+  <defs>
+    <linearGradient id="top" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#f9f8ec"/>
+      <stop offset=".44" stop-color="#f3f1df"/>
+      <stop offset=".83" stop-color="#e8e4ce"/>
+      <stop offset="1" stop-color="#c5bda3"/>
+    </linearGradient>
+    <linearGradient id="curl" x1=".3" x2=".8" y1=".3" y2=".84">
+      <stop stop-color="#c3bda5"/>
+      <stop offset=".5" stop-color="#fdfcf1"/>
+      <stop offset=".73" stop-color="#f5f3e5"/>
+      <stop offset="1" stop-color="#e3dfc5"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" x2="1" y1="0" y2=".01">
+      <stop stop-color="#797c5f"/>
+      <stop offset=".1" stop-color="#adb292"/>
+      <stop offset=".8" stop-color="#bdc0a3"/>
+      <stop offset="1" stop-color="#81856f"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 4) scale(.92) rotate(-13 100 88)">
+    <g fill="#4a4637">
+      <rect x="43" y="46" width="126" height="122" rx="8" opacity=".025"/>
+      <rect x="44" y="44" width="123" height="121" rx="7" opacity=".035"/>
+      <rect x="46" y="44" width="119" height="119" rx="5" opacity=".05"/>
+      <rect x="47" y="44" width="116" height="116" rx="3" opacity=".12"/>
+      <rect x="47" y="44" width="115" height="114" rx="2" opacity=".22"/>
+    </g>
+    <path d="M37 24 H150 L160 43 V156 H47 L37 137Z" fill="url(#side)"/>
+    <path d="M150 24 L160 43 V156 L150 137Z" fill="#6c7565"/>
+    <path d="M41 32 H154 V145 H41Z" fill="#96a088"/>
+    <path d="M41 145 L44 151 H157 L154 145Z" fill="#99a789"/>
+    <path d="M154 145 L157 151 V38 L154 32Z" fill="#76836d"/>
+    <path d="M39 28 H152 L154 32 V145 H41 L39 141Z" fill="#c6c7aa"/>
+    <path d="M152 28 L154 32 V145 L152 141Z" fill="#989e85"/>
+    <path d="M37 24 H150 L152 28 V141 H39 L37 137Z" fill="#dbd6bc"/>
+    <path d="M150 24 L152 28 V141 L150 137Z" fill="#b9b696"/>
+    <path d="M46 154 H158.5 M45 152.5 H158 M43 148 H155 M41.8 146.5 H154 M40 143 H153 M38 139 H151" fill="none" stroke="#525542" opacity=".29" stroke-width=".58"/>
+    <path d="M37 24 H150 V137 H37Z" fill="#ede9d1"/>
+    <path d="M75 132 Q103 92 147 84 L150 137 H85Z" fill="#928870" opacity=".17"/>
+    <path d="M37 24 H150 V85 Q137 121 97 137 H37Z" fill="url(#top)"/>
+    <path d="M37.5 136 V24.5 H150" fill="none" stroke="#fffef5"/>
+    <path d="M96 137 Q115 122 109 100 Q131 98 150 85 Q138 122 96 137Z" fill="#9e9179" opacity=".35"/>
+    <path d="M96 137 Q115 122 106 95 Q135 99 150 84 Q134 126 96 137Z" fill="url(#curl)"/>
+    <path d="M96 137 Q134 126 150 84" stroke="#fffdf3" stroke-width=".9" fill="none"/>
+  </g>
+</svg>

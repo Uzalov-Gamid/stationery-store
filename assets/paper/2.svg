@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="176" viewBox="0 0 200 176">
+  <defs>
+    <linearGradient id="navy" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#1f344b"/>
+      <stop offset=".18" stop-color="#45617a"/>
+      <stop offset=".34" stop-color="#5a7288"/>
+      <stop offset=".54" stop-color="#344c66"/>
+      <stop offset=".87" stop-color="#14293b"/>
+      <stop offset="1" stop-color="#263d52"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#354957"/>
+      <stop offset=".24" stop-color="#637789"/>
+      <stop offset=".57" stop-color="#395365"/>
+      <stop offset="1" stop-color="#1b2c37"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#6f746f"/>
+      <stop offset=".25" stop-color="#fafaf8"/>
+      <stop offset=".43" stop-color="#d0d2cd"/>
+      <stop offset=".68" stop-color="#848784"/>
+      <stop offset=".9" stop-color="#555b58"/>
+      <stop offset="1" stop-color="#b6b9b3"/>
+    </linearGradient>
+    <linearGradient id="clip" x1="0" x2="1" y1="0" y2=".1">
+      <stop stop-color="#9a9c92"/>
+      <stop offset=".2" stop-color="#eaeae5"/>
+      <stop offset=".39" stop-color="#b3b7b2"/>
+      <stop offset=".8" stop-color="#fafbf8"/>
+      <stop offset="1" stop-color="#898e8c"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-37 100 88)">
+    <g fill="#282d2a">
+      <rect x="12" y="80" width="182" height="31" rx="14" opacity=".025"/>
+      <rect x="14" y="81" width="178" height="27" rx="12" opacity=".045"/>
+      <rect x="16" y="82" width="174" height="24" rx="11" opacity=".06"/>
+      <rect x="20" y="83" width="158" height="21" rx="9" opacity=".11"/>
+    </g>
+    <path d="M7 88 L11 86 H21 V90 H11Z" fill="url(#steel)"/>
+    <circle cx="7.5" cy="88" r="1" fill="#263849"/>
+    <path d="M14 85 L32 79 H41 V97 H32 L14 91Z" fill="url(#steel)"/>
+    <path d="M33 79 H171 Q178 79 178 85 V91 Q178 97 171 97 H33Z" fill="url(#navy)"/>
+    <rect x="31" y="78.6" width="47" height="18.8" rx="2" fill="url(#grip)"/>
+    <path d="M36 80 V96 M39 80 V96 M42 80 V96 M45 80 V96 M48 80 V96 M51 80 V96 M54 80 V96 M57 80 V96 M60 80 V96 M63 80 V96 M66 80 V96 M69 80 V96 M72 80 V96" stroke="#132733" stroke-width=".65" opacity=".34"/>
+    <rect x="78" y="79" width="3" height="18" fill="url(#steel)"/>
+    <rect x="172" y="79" width="4" height="18" fill="url(#steel)"/>
+    <rect x="176" y="82" width="14" height="12" rx="2" fill="url(#steel)"/>
+    <path d="M186 82 V94" stroke="#616c71" opacity=".48"/>
+    <path d="M84 81 H169" stroke="#fefefe" stroke-width=".6" opacity=".26"/>
+    <path d="M117 84 Q116 88 122 88 H169 V83Z" fill="#0c1a21" opacity=".32"/>
+    <path d="M118 81 L151 78 H166 Q169 78 169 81 V84 L120 86 Q114 86 118 81Z" fill="#616c71"/>
+    <path d="M118 80 L151 77 H166 Q169 77 169 80 V83 L120 85 Q114 85 118 80Z" fill="url(#clip)"/>
+    <path d="M119 80.5 L165 77.5" stroke="#fffffd" stroke-width=".8"/>
+  </g>
+</svg>

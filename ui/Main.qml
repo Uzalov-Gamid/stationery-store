@@ -1,323 +1,232 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
+import "Theme.js" as T
 
 ApplicationWindow {
     id: win
     required property QtObject shop
-    width: 1060
-    height: 800
-    minimumWidth: 340
-    minimumHeight: 520
-    visible: true
     readonly property bool staffOnly: shop?.role === "staff"
-    readonly property bool buyerOnly: shop?.role === "buyer"
-    title: staffOnly ? "Лист · Сотрудник" : buyerOnly ? "Лист · Покупатель" : "Лист · Магазин канцтоваров"
-    color: "#f6f7fa"
-
-    readonly property color ink: "#182337"
-    readonly property color muted: "#57657a"
-    readonly property color blue: "#224edb"
-    readonly property bool compact: width < 720
-    readonly property int marginX: compact ? 16 : 40
+    readonly property bool phone: Qt.platform.os === "android" || Qt.platform.os === "ios"
     property int page: staffOnly ? 3 : 0
+    property int previousPage: 0
     property alias category: catalog.category
-    readonly property var orders: win.shop?.orders ?? []
+    width: 390
+    height: 844
+    minimumWidth: phone ? 0 : 340
+    maximumWidth: phone ? 16777215 : 430
+    minimumHeight: phone ? 0 : 520
+    maximumHeight: phone ? 16777215 : 932
+    visible: true
+    title: staffOnly ? "Лист · Сотрудник" : "Лист · Покупатель"
+    color: T.paper
     Component.onCompleted: shop.visit(page)
+    onClosing: shop?.stop()
 
     function navigate(next) {
-        page = next
-        shop.visit(next)
+        if (staffOnly || ![0, 1, 2, 4, 5].includes(next))
+            return
+        if (next === 5 && page !== 5) previousPage = page
+        if (next !== page) {
+            scroll.forceActiveFocus()
+            page = next
+            shop.visit(next)
+            timer.stop()
+        }
         scroll.contentY = 0
+    }
+
+    function notify(message) {
+        tip.text = message
+        timer.restart()
     }
     Connections {
         target: win.shop
         function onPurchased() { win.navigate(2) }
-        function onMessage(message) {
-            tip.text = message
-            timeout.restart()
-        }
+        function onMessage(message) { win.notify(message) }
+    }
+    Shortcut {
+        sequences: [StandardKey.Back, "Escape"]
+        enabled: !win.staffOnly && win.page !== 0
+        onActivated: win.navigate(win.page === 5 ? win.previousPage : 0)
     }
 
-    component LabelText: Text {
-        color: win.ink
-        font.pixelSize: 15
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
-    }
-    component Action: StoreButton {}
-
-    header: Rectangle {
-        color: "white"
-        height: win.compact ? (win.staffOnly ? 65 : 112) : 76
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e5e9ef" }
-        Row {
-            x: win.marginX
-            y: win.compact ? 15 : 21
-            spacing: 10
-            Rectangle {
-                y: 1
-                width: 32
-                height: 32
-                radius: 9
-                color: win.blue
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 16
-                    height: 20
-                    radius: 3
-                    rotation: 12
-                    color: "white"
-                    Repeater {
-                        model: 3
-                        Rectangle {
-                            required property int index
-                            x: 3
-                            y: 5 + index * 4
-                            width: index === 2 ? 6 : 10
-                            height: 1.6
-                            color: win.blue
-                        }
-                    }
-                }
-            }
-            LabelText { text: "Лист"; font.pixelSize: 26; font.bold: true; height: 34 }
-        }
-        Row {
-            visible: !win.staffOnly
-            x: win.compact ? (parent.width - width) / 2 : win.marginX + 152
-            y: win.compact ? 62 : 18
-            spacing: 3
-            Repeater {
-                model: win.buyerOnly ? ["Каталог", "Мои заказы"] : ["Каталог", "Мои заказы", "Сборка"]
-                Action {
-                    required property int index
-                    required property string modelData
-                    property int destination: [0, 2, 3][index]
-                    objectName: "page-" + destination
-                    text: modelData
-                    fill: win.page === destination ? "#edf2ff" : "transparent"
-                    tint: win.page === destination ? win.blue : win.muted
-                    onClicked: win.navigate(destination)
-                }
-            }
-        }
-        Action {
-            objectName: "cart"
-            visible: !win.staffOnly
-            anchors.right: parent.right
-            anchors.rightMargin: win.marginX
-            y: win.compact ? 12 : 18
-            fill: win.blue
-            tint: "white"
-            text: "Корзина   ·   " + (win.shop?.count ?? 0)
-            onClicked: win.navigate(1)
-        }
-        LabelText {
-            visible: win.staffOnly
-            anchors.right: parent.right
-            anchors.rightMargin: win.marginX
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Сотрудник   ·   " + win.orders.filter(o => !o.packed).length + " к сборке"
-            color: win.blue
-            font.weight: Font.DemiBold
-        }
-    }
-
-    Flickable {
-        id: scroll
-        anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: body.height + 52
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        Column {
-            id: body
-            width: parent.width - win.marginX * 2
-            x: win.marginX
-            y: win.compact ? 16 : 27
-            spacing: win.compact ? 15 : 23
-            Catalog {
-                id: catalog
-                visible: win.page === 0
-                width: parent.width
-                shop: win.shop
-                onShowCart: win.navigate(1)
-            }
-            LabelText {
-                visible: win.page !== 0
-                text: ["", "Корзина", "Мои заказы", "Сборка заказов"][win.page]
-                font.pixelSize: win.compact ? 26 : 33
-                font.weight: Font.Bold
-                height: 42
-            }
-
-            Column {
-                visible: win.page === 1 && (win.shop?.count ?? 0) > 0
-                width: parent.width
-                spacing: 10
-                Repeater {
-                    model: win.shop?.products ?? []
-                    Rectangle {
-                        id: line
-                        required property var modelData
-                        visible: modelData.qty > 0
-                        width: parent.width
-                        height: win.compact ? 114 : 90
-                        color: "white"
-                        radius: 16
-                        Image {
-                            x: 10; y: 15; width: 74; height: 58
-                            source: "../assets/" + modelData.id + ".svg"
-                            fillMode: Image.PreserveAspectFit
-                        }
-                        LabelText {
-                            x: 94; y: win.compact ? 16 : 20
-                            width: line.width - (win.compact ? 102 : 375)
-                            text: line.modelData.name
-                            font.weight: Font.DemiBold
-                        }
-                        LabelText {
-                            x: 94; y: win.compact ? 42 : 48
-                            text: line.modelData.price + " за шт."
-                            color: win.muted
-                            font.pixelSize: 13
-                        }
-                        QuantityControl {
-                            shop: win.shop
-                            x: win.compact ? 18 : parent.width - 260
-                            y: win.compact ? 63 : 23
-                            product: line.modelData
-                        }
-                        LabelText {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 22
-                            y: win.compact ? 74 : 34
-                            text: line.modelData.subtotal
-                            font.weight: Font.Bold
-                            font.pixelSize: 18
-                        }
-                    }
-                }
-                RowLayout {
-                    width: parent.width
-                    height: 72
-                    LabelText {
-                        Layout.fillWidth: true
-                        text: "Итого   " + (win.shop?.total ?? "")
-                        font.bold: true
-                        font.pixelSize: win.compact ? 17 : 23
-                    }
-                    Action {
-                        objectName: "checkout"
-                        text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
-                        fill: win.blue
-                        tint: "white"
-                        implicitHeight: 46
-                        enabled: (win.shop?.count ?? 0) > 0 && !win.shop?.busy
-                        onClicked: win.shop.checkout()
-                    }
-                }
-            }
-
-            Repeater {
-                model: win.page >= 2 ? win.orders : []
-                Rectangle {
-                    id: receipt
-                    required property var modelData
-                    width: body.width
-                    height: receiptText.height + 40
-                    color: "white"
-                    radius: 16
-                    Column {
-                        id: receiptText
-                        width: parent.width - 40
-                        x: 20; y: 20
-                        spacing: 12
-                        RowLayout {
-                            width: parent.width
-                            LabelText {
-                                Layout.fillWidth: true
-                                text: receipt.modelData.title
-                                font.bold: true
-                                font.pixelSize: 19
-                            }
-                            LabelText {
-                                text: receipt.modelData.packed ? "Собран" : "Новый"
-                                color: receipt.modelData.packed ? "#137049" : win.blue
-                                font.weight: Font.DemiBold
-                            }
-                        }
-                        LabelText { text: receipt.modelData.placed; color: win.muted; font.pixelSize: 13 }
-                        Repeater {
-                            model: receipt.modelData.lines
-                            LabelText {
-                                required property string modelData
-                                width: receiptText.width
-                                text: modelData
-                                wrapMode: Text.Wrap
-                            }
-                        }
-                        Rectangle { width: parent.width; height: 1; color: "#e5e9ef" }
-                        RowLayout {
-                            width: parent.width
-                            LabelText {
-                                Layout.fillWidth: true
-                                text: receipt.modelData.total
-                                font.bold: true
-                                font.pixelSize: 19
-                            }
-                            Action {
-                                objectName: "pack-" + receipt.modelData.id
-                                visible: win.page === 3 && !receipt.modelData.packed
-                                text: "Заказ собран"
-                                enabled: !win.shop?.busy
-                                fill: win.blue
-                                tint: "white"
-                                onClicked: win.shop.pack(receipt.modelData.id)
-                            }
-                        }
-                    }
-                }
-            }
-            Column {
-                width: parent.width
-                spacing: 15
-                visible: win.page === 1 ? (win.shop?.count ?? 0) === 0 : win.page >= 2 && win.orders.length === 0
-                LabelText {
-                    text: win.page === 1 ? "Корзина пока пуста" : "Заказов пока нет"
-                    color: win.muted
-                }
-                LabelText {
-                    visible: win.staffOnly
-                    width: parent.width
-                    text: "Оформите заказ в окне покупателя. Он появится здесь автоматически."
-                    wrapMode: Text.Wrap
-                    font.pixelSize: 15
-                    color: win.muted
-                }
-                Action { visible: !win.staffOnly; text: "Перейти в каталог"; fill: win.blue; tint: "white"; onClicked: win.navigate(0) }
-            }
-        }
-    }
-    Rectangle {
-        visible: timeout.running
-        color: win.ink
-        radius: 12
+    Item {
+        id: screen
+        objectName: "mobile-viewport"
+        width: Math.min(430, parent.width)
+        height: parent.height
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
-        width: Math.min(win.width - 36, tip.implicitWidth + 40)
-        height: tip.height + 24
-        LabelText {
-            id: tip
-            anchors.centerIn: parent
-            width: parent.width - 32
-            color: "white"
-            wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
+        readonly property real gutter: width < 360 ? 14 : 18
+        Item {
+            id: top
+            width: parent.width
+            height: 70
+            Row {
+                visible: win.page === 0
+                x: screen.gutter
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 7
+                Glyph { name: "leaf"; tint: T.pine; width: 28; height: 28; y: 7 }
+                ShopText {
+                    text: "Лист"
+                    color: T.pine
+                    font.family: Qt.platform.os === "osx" ? "Georgia" : "serif"
+                    font.pixelSize: 33
+                    font.weight: Font.Bold
+                    font.letterSpacing: -1
+                }
+            }
+            ShopText {
+                visible: win.page !== 0
+                x: screen.gutter + (win.page === 5 ? 41 : 0)
+                anchors.verticalCenter: parent.verticalCenter
+                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль"][win.page]
+                font.pixelSize: 26
+                font.weight: Font.DemiBold
+                font.letterSpacing: -0.5
+            }
+            StoreButton {
+                objectName: "profile"
+                visible: !win.staffOnly && win.page !== 5
+                anchors.right: parent.right
+                anchors.rightMargin: screen.gutter - 10
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: "Профиль"
+                readonly property string username: win.shop?.profile?.displayName ?? ""
+                symbol: username ? "" : "user"
+                text: Array.from(username).slice(0, 1).join("").toUpperCase()
+                tint: username ? T.pine : T.ink
+                fill: username ? T.soft : "transparent"
+                inset: 5
+                corner: 24
+                width: 48
+                size: username ? 17 : 23
+                onClicked: win.navigate(5)
+            }
+            StoreButton {
+                objectName: "back-profile"
+                visible: win.page === 5
+                x: screen.gutter - 12
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: "Назад"
+                symbol: "back"
+                size: 23
+                onClicked: win.navigate(win.previousPage)
+            }
+            ShopText {
+                visible: win.staffOnly
+                anchors.right: parent.right
+                anchors.rightMargin: screen.gutter
+                anchors.verticalCenter: parent.verticalCenter
+                text: "В работе  ·  " + (win.shop?.orders ?? []).filter(o => !o.packed).length
+                color: T.pine
+                font.weight: Font.Medium
+            }
         }
-        Timer { id: timeout; interval: 2600 }
+        Flickable {
+            id: scroll
+            objectName: "scroll"
+            anchors.top: top.bottom
+            anchors.bottom: purchaseBar.top
+            width: parent.width
+            clip: true
+            contentWidth: width
+            contentHeight: body.height + 26
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+            Column {
+                id: body
+                width: parent.width - screen.gutter * 2
+                x: screen.gutter
+                Catalog {
+                    id: catalog
+                    visible: win.page === 0 || win.page === 4
+                    savedOnly: win.page === 4
+                    width: parent.width
+                    shop: win.shop
+                    profile: win.shop?.profile
+                    onShowCart: win.navigate(1)
+                    onBrowse: win.navigate(0)
+                }
+                Cart {
+                    visible: win.page === 1
+                    width: parent.width
+                    shop: win.shop
+                    onBrowse: win.navigate(0)
+                }
+                Orders {
+                    visible: win.page === 2 || win.page === 3
+                    width: parent.width
+                    shop: win.shop
+                    staffOnly: win.staffOnly
+                    onBrowse: win.navigate(0)
+                }
+                Profile {
+                    visible: win.page === 5
+                    width: parent.width
+                    profile: win.shop?.profile
+                    onNavigate: page => win.navigate(page)
+                    onSaved: win.notify("Имя сохранено")
+                }
+            }
+        }
+        Rectangle {
+            id: purchaseBar
+            anchors.bottom: bottom.top
+            width: parent.width
+            visible: win.page === 1 && (win.shop?.count ?? 0) > 0
+            height: visible ? 92 : 0
+            color: T.paper
+            Rectangle { width: parent.width; height: 1; color: T.line }
+            Column {
+                x: screen.gutter
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
+                ShopText { text: "Итого"; font.pixelSize: 13; color: T.muted }
+                ShopText { text: win.shop?.total ?? ""; font.pixelSize: 21; font.weight: Font.DemiBold }
+            }
+            StoreButton {
+                objectName: "checkout"
+                anchors.right: parent.right
+                anchors.rightMargin: screen.gutter
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.round(parent.width * 0.53)
+                height: 52
+                text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
+                fill: T.pine
+                tint: T.paper
+                enabled: !win.shop?.busy
+                onClicked: win.shop.checkout()
+            }
+        }
+        BottomBar {
+            id: bottom
+            visible: !win.staffOnly
+            height: visible ? 70 : 0
+            anchors.bottom: parent.bottom
+            width: parent.width
+            currentPage: win.page
+            count: win.shop?.count ?? 0
+            onNavigate: page => win.navigate(page)
+        }
+        Rectangle {
+            visible: timer.running
+            color: T.ink
+            radius: 10
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: purchaseBar.top
+            anchors.bottomMargin: 12
+            width: Math.min(parent.width - 36, tip.implicitWidth + 32)
+            height: tip.height + 24
+            ShopText {
+                id: tip
+                anchors.centerIn: parent
+                width: parent.width - 32
+                color: T.paper
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Timer { id: timer; interval: 2400 }
+        }
     }
 }

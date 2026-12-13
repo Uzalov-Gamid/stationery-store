@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="176" viewBox="0 0 200 176">
+  <defs>
+    <linearGradient id="linen" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#657661"/>
+      <stop offset=".35" stop-color="#50644f"/>
+      <stop offset="1" stop-color="#354d40"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" x2="1" y1="0" y2=".1">
+      <stop stop-color="#afa995"/>
+      <stop offset=".56" stop-color="#eae6d9"/>
+      <stop offset=".96" stop-color="#f8f5e9"/>
+      <stop offset="1" stop-color="#bdb6a4"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#43433e"/>
+      <stop offset=".28" stop-color="#9f9e94"/>
+      <stop offset=".5" stop-color="#ece9d8"/>
+      <stop offset=".88" stop-color="#4f504d"/>
+      <stop offset="1" stop-color="#202420"/>
+    </linearGradient>
+    <g id="ring">
+      <circle cx="61" cy="0" r="2" fill="#19221e"/>
+      <path d="M50 1 Q55 -1 61 1" stroke="#1b221e" stroke-width="2.3" stroke-linecap="round" opacity=".55"/>
+      <path d="M49 1 C49 -1 55 -2 61 0" stroke="url(#wire)" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g transform="translate(4 3.5) scale(.96) rotate(-10 100 88)">
+    <g fill="#282c1f">
+      <rect x="53" y="24" width="103" height="138" rx="8" opacity=".025"/>
+      <rect x="54" y="23" width="100" height="137" rx="6" opacity=".04"/>
+      <rect x="55" y="23" width="98" height="135" rx="5" opacity=".06"/>
+      <rect x="55" y="23" width="96" height="133" rx="4" opacity=".14"/>
+    </g>
+    <rect x="54" y="24" width="95" height="130" rx="3" fill="#303e31"/>
+    <rect x="54" y="23" width="94" height="130" rx="3" fill="#ada18a"/>
+    <rect x="54" y="22" width="94" height="130" rx="3" fill="url(#leaf)"/>
+    <path d="M58 151 H144 Q147 151 147 148 V26" fill="none" stroke="#b7ad9a" stroke-width=".6"/>
+    <rect x="54" y="21" width="93" height="129" rx="2.8" fill="#27382f"/>
+    <rect x="54" y="20" width="93" height="129" rx="2.8" fill="url(#linen)"/>
+    <path d="M54.5 145 V23 Q54.5 20.5 57 20.5 H144" stroke="#acb69a" stroke-width=".6" opacity=".6" fill="none"/>
+    <path d="M66 21 V148" stroke="#304335" opacity=".45"/>
+    <path d="M67 21 V148" stroke="#9fab93" stroke-width=".65" opacity=".35"/>
+    <rect x="83" y="45" width="46" height="27" rx=".8" fill="#222b1c" opacity=".36"/>
+    <rect x="82.5" y="44" width="46" height="27" rx=".8" fill="#eee9dc"/>
+    <path d="M87 49 H97 M99 49 H102" stroke="#454a3c" stroke-width="1.6"/>
+    <path d="M87 54 H124 M87 59 H124 M87 64 H124" stroke="#a19c89" stroke-width=".6"/>
+    <path d="M116 49 H124" stroke="#a19c89" stroke-width=".8"/>
+    <use xlink:href="#ring" y="27.0"/>
+    <use xlink:href="#ring" y="34.7"/>
+    <use xlink:href="#ring" y="42.4"/>
+    <use xlink:href="#ring" y="50.1"/>
+    <use xlink:href="#ring" y="57.8"/>
+    <use xlink:href="#ring" y="65.5"/>
+    <use xlink:href="#ring" y="73.2"/>
+    <use xlink:href="#ring" y="80.9"/>
+    <use xlink:href="#ring" y="88.6"/>
+    <use xlink:href="#ring" y="96.3"/>
+    <use xlink:href="#ring" y="104.0"/>
+    <use xlink:href="#ring" y="111.7"/>
+    <use xlink:href="#ring" y="119.4"/>
+    <use xlink:href="#ring" y="127.1"/>
+    <use xlink:href="#ring" y="134.8"/>
+    <use xlink:href="#ring" y="142.5"/>
+  </g>
+</svg>
