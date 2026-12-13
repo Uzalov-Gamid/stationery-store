@@ -12,8 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from store import (
-    InvalidReview, OrderError, ProductNotFound, get_order, list_reviews, open_store,
-    pack_order, place_order, save_review,
+    InvalidReview, OrderError, ProductNotFound, get_order, list_products, list_reviews,
+    open_store, pack_order, place_order, save_review,
 )
 
 
@@ -150,10 +150,7 @@ class _Handler(BaseHTTPRequestHandler):
             raise RequestError(405, "Для сборки заказа нужен POST.")
         with closing(open_store(self.server.db_path)) as db:
             if self.path == "/products":
-                return [dict(row) for row in db.execute(
-                    """SELECT id, sku, name, price_kopecks, stock, brand, category, description
-                       FROM products ORDER BY id"""
-                )]
+                return list_products(db)
             db.execute("BEGIN")
             orders = db.execute(
                 """SELECT id FROM orders WHERE buyer_id = ? OR ?

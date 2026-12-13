@@ -7,6 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SCHEMA_VERSION = 3
+ART_SUPPLY_SKUS = frozenset({
+    "4547315355471",  # Цветные карандаши
+    "4550182110982",  # Скетчбук F4
+    "4550344302163",  # Механический карандаш
+    "4550002555771",  # Бумага для оригами
+})
 
 
 class OrderError(ValueError):
@@ -149,6 +155,28 @@ def _role(db: sqlite3.Connection, user_id: int) -> str:
     raise OrderError("Пользователь не найден.")
 
 
+def _selling_price(sku: str, regular_kopecks: int) -> int:
+    if sku in ART_SUPPLY_SKUS:
+        # Скидка 20% с округлением цены одной штуки до ближайшей копейки.
+        return (regular_kopecks * 80 + 50) // 100
+    return regular_kopecks
+
+
+def list_products(db: sqlite3.Connection) -> list[dict]:
+    products = []
+    for row in db.execute(
+        """SELECT id, sku, name, price_kopecks, stock, brand, category, description
+           FROM products ORDER BY id"""
+    ):
+        product = dict(row)
+        price = _selling_price(row["sku"], row["price_kopecks"])
+        if price < row["price_kopecks"]:
+            product["regular_kopecks"] = row["price_kopecks"]
+            product["price_kopecks"] = price
+        products.append(product)
+    return products
+
+
 def _check_review_access(db: sqlite3.Connection, buyer_id: int, product_id: int):
     if _role(db, buyer_id) != "buyer":
         raise OrderError("Отзывы доступны только покупателям.")
@@ -208,11 +236,12 @@ def get_order(db: sqlite3.Connection, user_id: int, order_id: int) -> Order:
 def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: int,
              expected_price: int | None):
     product = db.execute(
-        "SELECT name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
+        "SELECT sku, name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
     ).fetchone()
     if product is None:
         raise OrderError("Один из товаров больше не продаётся.")
-    if expected_price is not None and product["price_kopecks"] != expected_price:
+    price = _selling_price(product["sku"], product["price_kopecks"])
+    if expected_price is not None and price != expected_price:
         raise OrderError(f"Цена товара «{product['name']}» изменилась. Обновите корзину.")
     changed = db.execute(
         "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
@@ -224,7 +253,7 @@ def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: i
         """INSERT INTO order_items
            (order_id, product_id, product_name, quantity, unit_price_kopecks)
            VALUES (?, ?, ?, ?, ?)""",
-        (order_id, product_id, product["name"], quantity, product["price_kopecks"]),
+        (order_id, product_id, product["name"], quantity, price),
     )
 
 
