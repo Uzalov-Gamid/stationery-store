@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Варианты использования магазина «Лист»" id="use-cases">
+    <mxGraphModel grid="0" page="1" pageScale="1" pageWidth="948" pageHeight="1152" background="#FFFFFF" math="0" shadow="0" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" vertex="1" parent="1" value="" style="rounded=0;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="192.0" y="14.0" width="564" height="1124" />
+        </mxCell>
+        <mxCell id="title" vertex="1" parent="1" value="Магазин канцтоваров «Лист»" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=26;fontStyle=1;fontColor=#172634;align=center;spacingLeft=0;strokeColor=none;strokeWidth=2;fillColor=none;">
+          <mxGeometry as="geometry" x="214.0" y="35.45" width="520" height="35.1" />
+        </mxCell>
+        <mxCell id="buyer" vertex="1" parent="1" value="Покупатель" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="40.0" y="524.5" width="96" height="105" />
+        </mxCell>
+        <mxCell id="staff" vertex="1" parent="1" value="Сотрудник" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="812.0" y="902.5" width="96" height="105" />
+        </mxCell>
+        <mxCell id="register" vertex="1" parent="1" value="Создать аккаунт" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="87.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge7" parent="1" edge="1" source="buyer" target="register" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="login" vertex="1" parent="1" value="Войти в аккаунт" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="182.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge9" parent="1" edge="1" source="buyer" target="login" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="guest" vertex="1" parent="1" value="Продолжить как гость" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="277.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge11" parent="1" edge="1" source="buyer" target="guest" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="browse" vertex="1" parent="1" value="Найти товар&#10;и открыть его карточку" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="372.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge13" parent="1" edge="1" source="buyer" target="browse" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="favorite" vertex="1" parent="1" value="Добавить товар&#10;в избранное" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="467.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge15" parent="1" edge="1" source="buyer" target="favorite" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="review" vertex="1" parent="1" value="Оставить или изменить&#10;отзыв о товаре" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="562.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge17" parent="1" edge="1" source="buyer" target="review" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="cart" vertex="1" parent="1" value="Изменить состав корзины" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="657.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge19" parent="1" edge="1" source="buyer" target="cart" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="order" vertex="1" parent="1" value="Оформить заказ" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="752.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge21" parent="1" edge="1" source="buyer" target="order" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="status" vertex="1" parent="1" value="Проверить статус&#10;своего заказа" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="847.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge23" parent="1" edge="1" source="buyer" target="status" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="read" vertex="1" parent="1" value="Посмотреть состав&#10;и сумму заказа" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="942.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge25" parent="1" edge="1" source="buyer" target="read" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.4;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge26" parent="1" edge="1" source="staff" target="read" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.4;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="pack" vertex="1" parent="1" value="Подтвердить сборку&#10;заказа" style="ellipse;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#172634;align=center;spacingLeft=0;strokeColor=#344D5A;strokeWidth=2;fillColor=#F5F8F9;">
+          <mxGeometry as="geometry" x="287.0" y="1037.0" width="374" height="82" />
+        </mxCell>
+        <mxCell id="edge28" parent="1" edge="1" source="staff" target="pack" style="edgeStyle=none;rounded=0;html=0;exitX=0;exitY=0.4;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;strokeColor=#344D5A;strokeWidth=2;endArrow=none;endSize=9;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
