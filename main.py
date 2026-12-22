@@ -1,4 +1,4 @@
-"""Магазин «Лист». Витрина и сборка обращаются к общей службе заказов."""
+"""Магазин «Лист». Мобильное приложение покупателя."""
 
 import argparse
 import json
@@ -50,42 +50,32 @@ class Shop(QObject):
     busyChanged = Signal()
     purchased = Signal()
     message = Signal(str)
-    orderUpdated = Signal()
     profileChanged = Signal()
 
-    def __init__(self, base_url, *, buyer_token=None, staff_token=None,
-                 profile_path=None, cache_dir=None):
+    def __init__(self, base_url, *, buyer_token, profile_path=None, cache_dir=None):
         super().__init__()
-        if bool(buyer_token) == bool(staff_token):
-            raise ValueError("Для окна магазина нужна ровно одна роль.")
-        self.buyer = StoreClient(base_url, buyer_token, self) if buyer_token else None
-        self.staff = StoreClient(base_url, staff_token, self) if staff_token else None
-        self._session = Session(self.buyer, profile_path, self) if self.buyer else None
-        self._reviews = Reviews(self.buyer, self) if self.buyer else None
-        self._my_reviews = MyReviews(self.buyer, self) if self.buyer else None
-        if self._session:
-            self._reviews.saved.connect(self._review_saved)
-            self._session.message.connect(self.message)
-            self._session.profileChanged.connect(self.profileChanged)
-            self._session.signedIn.connect(self._restore_cart)
-            self._session.signedOut.connect(self._reset)
-        self._features = []
-        self._details = {}
-        self._gallery = {}
-        self._photos = None
-        self._illustrations = {}
-        if buyer_token:
-            def read(name):
-                return json.loads((ROOT / name).read_text(encoding="utf-8"))
+        self.buyer = StoreClient(base_url, buyer_token, self)
+        self._session = Session(self.buyer, profile_path, self)
+        self._reviews = Reviews(self.buyer, self)
+        self._my_reviews = MyReviews(self.buyer, self)
+        self._reviews.saved.connect(self._review_saved)
+        self._session.message.connect(self.message)
+        self._session.profileChanged.connect(self.profileChanged)
+        self._session.signedIn.connect(self._restore_cart)
+        self._session.signedOut.connect(self._reset)
 
-            products = read("catalog.json")
-            self._features = read("features.json")
-            self._details = read("details.json")
-            self._gallery = read("gallery.json")
-            self._illustrations = {p["sku"]: 0 if p["image"] else p["id"] for p in products}
-            if cache_dir is not None:
-                self._photos = PhotoCache(cache_dir, self)
-                self._photos.prepare(self._features + products)
+        def read(name):
+            return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+        products = read("catalog.json")
+        self._features = read("features.json")
+        self._details = read("details.json")
+        self._gallery = read("gallery.json")
+        self._illustrations = {p["sku"]: 0 if p["image"] else p["id"] for p in products}
+        self._photos = None
+        if cache_dir is not None:
+            self._photos = PhotoCache(cache_dir, self)
+            self._photos.prepare(self._features + products)
         self._carts = {}
         self._owner = None
         self.cart = {}
@@ -95,7 +85,7 @@ class Shop(QObject):
         self.request_id = uuid4().hex
         self._orders = []
         self._busy = False
-        self.page = 3 if not self.buyer else 6
+        self.page = 6
         self._version = 0
         self._refreshing = None
         self._closed = False
@@ -135,7 +125,7 @@ class Shop(QObject):
 
     @Property(QObject, notify=profileChanged)
     def profile(self):
-        return self._session.profile if self._session else None
+        return self._session.profile
 
     @Property(QObject, constant=True)
     def reviews(self):
@@ -155,7 +145,7 @@ class Shop(QObject):
 
     @Slot(int)
     def openProduct(self, product_id):
-        if not self._session or not self._session.authenticated:
+        if not self._session.authenticated:
             return
         product = self.catalog.get(product_id)
         if product and self._photos:
@@ -169,10 +159,6 @@ class Shop(QObject):
     @Property(QObject, constant=True)
     def photos(self):
         return self._photos
-
-    @Property(str, constant=True)
-    def role(self):
-        return "buyer" if self.buyer else "staff"
 
     @Property(bool, notify=busyChanged)
     def busy(self):
@@ -194,7 +180,7 @@ class Shop(QObject):
 
     @Slot(int)
     def visit(self, page):
-        if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5, 6, 7)):
+        if self._closed or page not in (0, 1, 2, 4, 5, 6, 7):
             return
         self.page = page
         if page == 7 and self._session.authenticated:
@@ -213,13 +199,10 @@ class Shop(QObject):
     @Slot()
     def refresh(self):
         self._version += 1
-        if self._closed or self.page == 5:
-            return
-        if self.buyer and (self.busy or not self._session.authenticated):
+        if self._closed or self.page == 5 or self.busy or not self._session.authenticated:
             return
         version = self._version
         self._refreshing = version
-        client = self.staff if self.page == 3 else self.buyer
 
         def received(rows, error):
             # Не заменять текущую страницу запоздавшим ответом.
@@ -228,7 +211,7 @@ class Shop(QObject):
             self._refreshing = None
             if error:
                 self.message.emit(error)
-            elif self.page in (2, 3):
+            elif self.page == 2:
                 latest = [receipt(o) for o in rows]
                 if latest != self._orders:
                     self._orders = latest
@@ -245,7 +228,7 @@ class Shop(QObject):
                 if notice:
                     self.message.emit(notice)
 
-        client.request("/orders" if self.page in (2, 3) else "/products", received)
+        self.buyer.request("/orders" if self.page == 2 else "/products", received)
 
     @Property("QVariantList", notify=ordersChanged)
     def orders(self):
@@ -330,7 +313,7 @@ class Shop(QObject):
 
     @Slot(int, int)
     def change(self, product_id, delta):
-        if (self.busy or self.unconfirmed or not self.buyer or not self._session.authenticated
+        if (self.busy or self.unconfirmed or not self._session.authenticated
                 or product_id not in self.catalog or delta not in (-1, 1)):
             return
         notice = self._reconcile_cart()
@@ -351,7 +334,7 @@ class Shop(QObject):
 
     @Slot()
     def checkout(self):
-        if self.busy or not self.buyer or not self._session.authenticated or not self.cart:
+        if self.busy or not self._session.authenticated or not self.cart:
             return
         notice = self._reconcile_cart()
         if notice:
@@ -384,7 +367,6 @@ class Shop(QObject):
             self._new_request()
             self.changed.emit()
             self.purchased.emit()
-            self.orderUpdated.emit()
             self.message.emit(f"Заказ № {order['id']:03} оформлен")
 
         # Ответ на более ранний опрос не должен менять уже отправленную корзину.
@@ -392,73 +374,39 @@ class Shop(QObject):
         self._set_busy(True)
         self.buyer.request("/orders", submitted, body)
 
-    @Slot(int)
-    def pack(self, order_id):
-        if self.busy or not self.staff:
-            return
 
-        def packed(order, error):
-            self._set_busy(False)
-            if error:
-                self.message.emit(error)
-                return
-            self.refresh()
-            self.orderUpdated.emit()
-            self.message.emit(f"Заказ № {order['id']:03} собран")
-
-        self._set_busy(True)
-        self.staff.request(f"/orders/{order_id}/pack", packed, {})
-
-
-def load_window(shop):
+def open_window(url, buyer_key, profile_path=None, cache_dir=None):
+    shop = Shop(url, buyer_token=buyer_key, profile_path=profile_path, cache_dir=cache_dir)
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"shop": shop})
     engine.load(str(ROOT / "ui" / "Main.qml"))
     if not engine.rootObjects():
         raise RuntimeError("Не удалось открыть интерфейс магазина")
-    return engine
-
-
-def open_windows(url, buyer_key, staff_key, pair, profile_path=None, cache_dir=None):
-    buyer = Shop(url, buyer_token=buyer_key, profile_path=profile_path, cache_dir=cache_dir)
-    shops = [buyer]
-    if pair:
-        staff = Shop(url, staff_token=staff_key)
-        buyer.orderUpdated.connect(staff.refresh)
-        staff.orderUpdated.connect(buyer.refresh)
-        shops.append(staff)
-    engines = [load_window(shop) for shop in shops]
-    if sys.platform in ("android", "ios"):
-        return shops, engines
-    area = QGuiApplication.primaryScreen().availableGeometry()
-    width = max(340, min(390, (area.width() - 42) // len(shops)))
-    height = max(520, min(844, area.height() - 54))
-    left = area.x() + max(0, (area.width() - len(shops) * (width + 14) + 14) // 2)
-    for engine in engines:
+    if sys.platform not in ("android", "ios"):
+        area = QGuiApplication.primaryScreen().availableGeometry()
+        width = max(340, min(390, area.width() - 42))
+        height = max(520, min(844, area.height() - 54))
+        left = area.x() + max(0, (area.width() - width) // 2)
         window = engine.rootObjects()[0]
         window.setGeometry(left, area.y() + (area.height() - height) // 2 + 10, width, height)
-        left += width + 14
-    return shops, engines
+    return shop, engine
 
 
-def close_windows(shops, engines):
+def close_window(shop, engine):
     # Сначала закрываем QML, затем его сетевые клиенты. Отложенное
     # освобождение должно завершиться на потоке GUI до остановки сервера.
-    for shop in shops:
-        shop.stop()
-    for engine in engines:
-        for window in engine.rootObjects():
-            window.close()
-    for group in (engines, shops):
-        for obj in group:
-            obj.deleteLater()
+    shop.stop()
+    for window in engine.rootObjects():
+        window.close()
+    for obj in (engine, shop):
+        obj.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Магазин канцтоваров «Лист»")
     parser.add_argument("--demo", action="store_true", help="временная база для показа")
-    parser.add_argument("--pair", action="store_true", help="два окна с разными ролями")
+    parser.add_argument("--pair", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--data-dir", type=Path, metavar="PATH",
                         help="существующая папка для store.sqlite3, сохраняется после выхода")
     args = parser.parse_args()
@@ -474,14 +422,14 @@ def main():
             folder = Path(stack.enter_context(TemporaryDirectory(prefix="stationery-")))
         else:
             folder = data_folder()
-        service = stack.enter_context(local_service(folder / "store.sqlite3"))
+        url, buyer_key, _ = stack.enter_context(local_service(folder / "store.sqlite3"))
         profile = None if args.demo else folder / "customer.json"
         cache_dir = Path(QStandardPaths.writableLocation(QStandardPaths.CacheLocation)) / "catalog"
-        shops, engines = open_windows(*service, args.pair, profile, cache_dir)
+        shop, engine = open_window(url, buyer_key, profile, cache_dir)
         try:
             return app.exec()
         finally:
-            close_windows(shops, engines)
+            close_window(shop, engine)
 
 
 if __name__ == "__main__":

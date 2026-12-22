@@ -5,7 +5,6 @@ import "Theme.js" as T
 Column {
     id: orders
     required property var shop
-    required property bool staffOnly
     signal browse()
     readonly property var entries: shop?.orders ?? []
     spacing: 22
@@ -58,17 +57,8 @@ Column {
             font.pixelSize: 20
             font.weight: Font.DemiBold
         }
-        ShopText {
-            visible: orders.staffOnly
-            width: parent.width
-            text: "Новые заказы появятся здесь автоматически."
-            color: T.muted
-            wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
-        }
         StoreButton {
             objectName: "browse-orders"
-            visible: !orders.staffOnly
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Перейти в каталог"
             fill: T.ink
@@ -118,7 +108,6 @@ Column {
             }
 
             RowLayout {
-                visible: !orders.staffOnly
                 width: parent.width
                 spacing: 12
                 Accessible.role: Accessible.StaticText
@@ -129,7 +118,11 @@ Column {
                     implicitHeight: 1
                     color: receipt.modelData.packed ? T.ink : T.line
                 }
-                Stage { label: "Собран"; reached: receipt.modelData.packed }
+                Stage {
+                    objectName: "order-packed-" + receipt.modelData.id
+                    label: "Собран"
+                    reached: receipt.modelData.packed
+                }
             }
 
             Column {
@@ -146,23 +139,6 @@ Column {
                         font.pixelSize: 14
                     }
                 }
-            }
-
-            Stage {
-                visible: orders.staffOnly && receipt.modelData.packed
-                label: "Собран"
-                reached: true
-            }
-            StoreButton {
-                objectName: "pack-" + receipt.modelData.id
-                visible: orders.staffOnly && !receipt.modelData.packed
-                enabled: !!orders.shop && !orders.shop.busy
-                width: parent.width
-                text: "Заказ собран"
-                Accessible.name: "Подтвердить сборку · " + receipt.modelData.title
-                fill: T.ink
-                tint: T.paper
-                onClicked: orders.shop?.pack(receipt.modelData.id)
             }
         }
     }

@@ -164,7 +164,7 @@ def main():
         "--distpath", out / "dist", ROOT / "scripts/list.spec", cwd=ROOT, env=env)
     run("ditto", "--norsrc", out / "dist/List.app", package / "List.app")
     launch = package / "demo.command"
-    launch.write_text('#!/bin/zsh -f\nexec "${0:A:h}/List.app/Contents/MacOS/List" --demo --pair\n')
+    launch.write_text('#!/bin/zsh -f\nexec "${0:A:h}/List.app/Contents/MacOS/List" --demo\n')
     launch.chmod(0o755)
     licenses(package / "Licenses")
     archive = out / f"{RELEASE}.zip"

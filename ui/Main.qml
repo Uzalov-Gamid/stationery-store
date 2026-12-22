@@ -5,10 +5,9 @@ import "Theme.js" as T
 ApplicationWindow {
     id: win
     required property QtObject shop
-    readonly property bool staffOnly: shop?.role === "staff"
     readonly property bool phone: Qt.platform.os === "android" || Qt.platform.os === "ios"
-    readonly property bool signedIn: staffOnly || !!shop?.session?.authenticated
-    property int page: staffOnly ? 3 : 6
+    readonly property bool signedIn: !!shop?.session?.authenticated
+    property int page: 6
     property int previousPage: 0
     property alias category: catalog.category
     width: 390
@@ -18,9 +17,8 @@ ApplicationWindow {
     minimumHeight: phone ? 0 : 520
     maximumHeight: phone ? 16777215 : 932
     visible: true
-    title: staffOnly ? "Лист · Сотрудник" : "Лист · Покупатель"
+    title: "Лист · Покупатель"
     color: T.paper
-    Component.onCompleted: if (staffOnly) shop.visit(page)
     Connections {
         target: win.shop?.session ?? null
         function onSignedIn() {
@@ -43,7 +41,7 @@ ApplicationWindow {
     onClosing: shop?.stop()
 
     function navigate(next) {
-        if (staffOnly || !signedIn || ![0, 1, 2, 4, 5, 6, 7].includes(next))
+        if (!signedIn || ![0, 1, 2, 4, 5, 6, 7].includes(next))
             return
         if (next === 5 && page !== 5 && page !== 7) previousPage = page
         if (next !== page) {
@@ -71,7 +69,7 @@ ApplicationWindow {
     }
     Shortcut {
         sequences: [StandardKey.Back, "Escape"]
-        enabled: win.signedIn && !win.staffOnly && !detail.visible && !history.editing && win.page !== 6
+        enabled: win.signedIn && !detail.visible && !history.editing && win.page !== 6
         onActivated: win.back()
     }
 
@@ -114,14 +112,14 @@ ApplicationWindow {
                 visible: win.page !== 0 && win.page !== 6
                 x: screen.gutter + (win.page === 5 || win.page === 7 ? 41 : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                text: ["", "Корзина", "Заказы", "Сборка", "Избранное", "Профиль", "", "Мои отзывы"][win.page]
+                text: ({1: "Корзина", 2: "Заказы", 4: "Избранное", 5: "Профиль", 7: "Мои отзывы"})[win.page] ?? ""
                 font.pixelSize: 26
                 font.weight: Font.DemiBold
                 font.letterSpacing: -0.5
             }
             StoreButton {
                 objectName: "profile"
-                visible: !win.staffOnly && win.page !== 5 && win.page !== 7
+                visible: win.page !== 5 && win.page !== 7
                 anchors.right: parent.right
                 anchors.rightMargin: screen.gutter - 10
                 anchors.verticalCenter: parent.verticalCenter
@@ -146,15 +144,6 @@ ApplicationWindow {
                 symbol: "back"
                 size: 23
                 onClicked: win.back()
-            }
-            ShopText {
-                visible: win.staffOnly
-                anchors.right: parent.right
-                anchors.rightMargin: screen.gutter
-                anchors.verticalCenter: parent.verticalCenter
-                text: "В работе  ·  " + (win.shop?.orders ?? []).filter(o => !o.packed).length
-                color: T.ink
-                font.weight: Font.Medium
             }
         }
         Flickable {
@@ -219,10 +208,9 @@ ApplicationWindow {
                     onBrowse: win.navigate(0)
                 }
                 Orders {
-                    visible: win.page === 2 || win.page === 3
+                    visible: win.page === 2
                     width: parent.width
                     shop: win.shop
-                    staffOnly: win.staffOnly
                     onBrowse: win.navigate(0)
                 }
                 MyReviews {
@@ -288,8 +276,6 @@ ApplicationWindow {
         }
         BottomBar {
             id: bottom
-            visible: !win.staffOnly
-            height: visible ? 70 : 0
             anchors.bottom: parent.bottom
             width: parent.width
             currentPage: win.page

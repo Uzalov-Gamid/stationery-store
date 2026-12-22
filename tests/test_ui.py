@@ -1,4 +1,4 @@
-"""Проверка видимого пути от каталога до собранного заказа без записи на диск."""
+"""Проверка пути покупателя от каталога до собранного заказа на временной базе."""
 
 import os
 import sqlite3
@@ -17,11 +17,11 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
-from main import close_windows, open_windows
 from client import local_service
 from inventory import create_product, set_archived, update_product
-from server import _Handler
-from store import open_store
+from main import close_window, open_window
+from server import STAFF, _Handler
+from store import get_order, open_store, pack_order
 
 
 def visible_items(root):
@@ -38,21 +38,17 @@ def setUpModule():
 
 
 class WindowTestCase(unittest.TestCase):
-    pair = False
     open_catalog = True
 
     def setUp(self):
         directory = self.enterContext(TemporaryDirectory())
         self.database = Path(directory) / "shop.db"
-        self.service = self.enterContext(local_service(self.database))
-        self.shops, self.engines = open_windows(*self.service, self.pair)
-        self.windows = [engine.rootObjects()[0] for engine in self.engines]
-        self.shop = self.shops[0]
-        self.window = self.windows[0]
-        self.addCleanup(close_windows, self.shops, self.engines)
-        for window in self.windows:
-            window.resize(390, 780)
-            self.assertTrue(QTest.qWaitForWindowExposed(window))
+        url, buyer_key, _ = self.enterContext(local_service(self.database))
+        self.shop, engine = open_window(url, buyer_key)
+        self.addCleanup(close_window, self.shop, engine)
+        self.window, = engine.rootObjects()
+        self.window.resize(390, 780)
+        self.assertTrue(QTest.qWaitForWindowExposed(self.window))
         self.assertIn("auth-guest", self.controls())
         if self.open_catalog:
             self.click("auth-guest")
@@ -201,7 +197,8 @@ class ShopWindowTests(WindowTestCase):
         self.assertEqual(self.window.property("page"), 2)
         self.assertNotIn("page-3", self.controls())
         self.assertNotIn("pack-1", self.controls())
-        self.assertIsNone(self.shop.staff)
+        self.assertFalse(hasattr(self.shop, "staff"))
+        self.assertFalse(hasattr(self.shop, "pack"))
         self.shop.visit(3)
         self.assertEqual(self.shop.page, 2)
         self.assertFalse(self.shop.orders[0]["packed"])
@@ -489,11 +486,32 @@ class LiveCatalogTests(WindowTestCase):
         self.assertEqual(self.db.execute("SELECT request_id FROM orders").fetchone()[0], original)
 
 
-class PairedWindowTests(WindowTestCase):
-    pair = True
+class OrderStatusTests(WindowTestCase):
+    def check_packing(self, total):
+        self.until(lambda: self.shop.orders)
+        order, = self.shop.orders
+        self.assertEqual(order["total"], total)
+        self.assertFalse(order["packed"])
+        indicator = f"order-packed-{order['id']}"
+        self.assertFalse(self.controls()[indicator].property("reached"))
+
+        with closing(open_store(self.database)) as db:
+            received = get_order(db, STAFF, order["id"])
+            self.assertEqual(received.status, "new")
+            packed = pack_order(db, STAFF, received.id)
+            self.assertEqual(packed.items, received.items)
+            self.assertEqual(packed.status, "packed")
+
+        # Окно покупателя узнаёт о сборке при очередном опросе службы заказов.
+        self.assertTrue(self.shop.poll.isActive())
+        self.shop.poll.setInterval(200)
+        self.until(lambda: self.shop.orders[0]["packed"])
+        self.assertEqual(self.shop.orders, [order | {"packed": True}])
+        self.assertTrue(self.controls()[indicator].property("reached"))
+        self.assertNotIn(f"pack-{order['id']}", self.controls())
+        return packed
 
     def test_featured_price_survives_checkout_and_packing(self):
-        buyer, staff = self.shops
         self.click("page-6")
         self.click("feature-sale")
         self.assertEqual(self.controls()["result-count"].property("text"), "4 товара")
@@ -501,34 +519,17 @@ class PairedWindowTests(WindowTestCase):
         self.assertEqual(self.controls()["detail-price"].property("text"), "952 ₽")
         self.click("detail-add-9")
         self.click("detail-cart")
-        self.assertEqual(buyer.total, "952 ₽")
+        self.assertEqual(self.shop.total, "952 ₽")
         self.click("checkout")
-        self.until(lambda: buyer.orders and staff.orders)
-        self.assertEqual(staff.orders[0]["total"], "952 ₽")
-        self.window = self.windows[1]
-        self.click("pack-1")
-        self.until(lambda: buyer.orders[0]["packed"] and staff.orders[0]["packed"])
-        self.assertEqual(buyer.orders, staff.orders)
+        packed = self.check_packing("952 ₽")
+        self.assertEqual(packed.total_kopecks, 95_200)
 
-    def test_order_moves_between_windows(self):
-        buyer, staff = self.shops
-        self.assertIsNone(buyer.staff)
-        self.assertIsNone(staff.buyer)
-        self.assertNotIn("page-3", self.controls())
+    def test_buyer_sees_packing_of_order_with_two_items(self):
         self.click("add-7")
         self.click("increase-7")
         self.click("add-8")
         self.click("cart")
         self.click("checkout")
-        self.until(lambda: staff.orders and buyer.orders)
-        self.assertEqual(staff.orders, buyer.orders)
-        self.assertEqual(staff.orders[0]["total"], "2 130 ₽")
-        self.assertFalse(buyer.orders[0]["packed"])
-        self.assertNotIn("pack-1", self.controls())
-
-        self.window = self.windows[1]
-        self.assertNotIn("cart", self.controls())
-        self.click("pack-1")
-        self.until(lambda: buyer.orders[0]["packed"] and staff.orders[0]["packed"])
-        self.assertEqual(buyer.orders, staff.orders)
-        self.assertNotIn("pack-1", self.controls())
+        packed = self.check_packing("2 130 ₽")
+        self.assertEqual(packed.total_kopecks, 213_000)
+        self.assertEqual({i.product_id: i.quantity for i in packed.items}, {7: 2, 8: 1})

@@ -49,14 +49,19 @@ class SharedFolderTests(unittest.TestCase):
         self.assertEqual((old / "customer.json").read_text(encoding="utf-8"), '{"displayName":"Анна"}')
 
     def test_shared_demo_keeps_database_and_uses_in_memory_profile(self):
-        args = ["main.py", "--demo", "--pair", "--data-dir", str(self.root)]
-        with (patch("sys.argv", args), patch("main.QGuiApplication"), patch("main.QQuickStyle"),
-              patch("main.QStandardPaths") as paths, patch("main.data_folder") as persistent,
-              patch("main.open_windows", return_value=([], [])) as windows):
-            paths.writableLocation.return_value = str(self.root)
-            main()
-            persistent.assert_not_called()
-            self.assertEqual(windows.call_args.args[3:5], (True, None))
+        for extra in ([], ["--pair"]):
+            args = ["main.py", "--demo", "--data-dir", str(self.root), *extra]
+            with (self.subTest(args=extra), patch("sys.argv", args),
+                  patch("main.QGuiApplication"), patch("main.QQuickStyle"),
+                  patch("main.QStandardPaths") as paths, patch("main.data_folder") as persistent,
+                  patch("main.open_window", return_value=(object(), object())) as window,
+                  patch("main.close_window") as close):
+                paths.writableLocation.return_value = str(self.root)
+                main()
+                persistent.assert_not_called()
+                window.assert_called_once()
+                self.assertEqual(window.call_args.args[2:], (None, self.root / "catalog"))
+                close.assert_called_once_with(*window.return_value)
         database = self.root / "store.sqlite3"
         self.assertTrue(database.is_file())
         with closing(sqlite3.connect(database)) as db:
