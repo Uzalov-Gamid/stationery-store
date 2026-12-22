@@ -15,8 +15,8 @@ from threading import Thread
 
 from server import create_server
 from store import (
-    _install_base, _upgrade_catalog, _upgrade_store, get_order, list_reviews, open_store,
-    place_order, save_review,
+    OrderError, _install_base, _upgrade_catalog, _upgrade_store, get_order, list_reviews, open_store,
+    place_order, save_review, set_review_hidden,
 )
 
 
@@ -36,7 +36,7 @@ class ReviewMigrationTests(unittest.TestCase):
 
     def test_v2_upgrade_preserves_orders_catalog_and_reviews_on_restart(self):
         with closing(open_store(self.path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertEqual(list_reviews(db, 1, 1), [])
             review = save_review(db, 1, 1, 4, "Бумага плотная.")
         with closing(open_store(self.path)) as db:
@@ -90,6 +90,24 @@ class ReviewApiTests(unittest.TestCase):
             if status >= 400:
                 self.assertEqual(set(result), {"error"})
             return result
+
+    def test_hidden_review_stays_private_and_only_current_revision_can_be_moderated(self):
+        self.request(self.buyer, self.review)
+        updated = self.request(self.buyer, self.review | {"rating": 3})
+        with closing(open_store(self.path)) as db:
+            with self.assertRaises(OrderError):
+                set_review_hidden(db, 2, 1, 0, True)
+            with self.assertRaises(OrderError):
+                set_review_hidden(db, 1, 1, 0, True)
+            set_review_hidden(db, 2, 1, 1, True)
+            self.assertEqual(self.request(self.buyer), [])
+            self.assertEqual(self.request(self.buyer, path="/me/reviews"), [])
+            self.assertIn("скрыл", self.request(self.buyer, self.review, 400)["error"])
+            with self.assertRaises(OrderError):
+                set_review_hidden(db, 2, 1, 1, False)
+            set_review_hidden(db, 2, 1, 2, False)
+            self.assertEqual(self.request(self.buyer), updated)
+            self.assertEqual(db.execute("SELECT revision FROM reviews").fetchone()[0], 3)
 
     def test_create_normalize_edit_and_keep_products_separate(self):
         self.assertEqual(self.request(self.buyer), [])

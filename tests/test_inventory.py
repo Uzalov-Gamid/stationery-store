@@ -34,11 +34,14 @@ class InventoryMigrationTests(unittest.TestCase):
                        "zeroblob(16), zeroblob(32))")
             db.execute("UPDATE products SET name = 'Блокнот', stock = 12 WHERE id = 1")
             receipt = place_order(db, 3, {1: 2}, "prior")
-            reviews = save_review(db, 3, 1, 4, "Подходит для заметок.")
+            db.execute("INSERT INTO reviews (product_id, buyer_id, rating, text) VALUES (1, 3, 4, ?)",
+                       ("Подходит для заметок.",))
+            reviews = [dict(db.execute("SELECT rating, text, created_at FROM reviews").fetchone(),
+                            mine=True)]
             before = [dict(p) for p in db.execute("SELECT * FROM products ORDER BY id")]
 
         with closing(open_store(path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             after = [dict(p) for p in db.execute("SELECT * FROM products ORDER BY id")]
             self.assertEqual(after, [dict(p, archived=0, revision=0) for p in before])
             self.assertEqual(db.execute("SELECT user_id FROM accounts").fetchone()[0], 3)

@@ -68,7 +68,7 @@ def register(db: sqlite3.Connection, email: str, password: str) -> tuple[int, st
 def login(db: sqlite3.Connection, email: str, password: str) -> tuple[int, str]:
     email, password_bytes = _credentials(email, password)
     row = db.execute(
-        """SELECT a.user_id, a.salt, a.password_hash FROM accounts AS a
+        """SELECT a.user_id, a.salt, a.password_hash, a.blocked FROM accounts AS a
            JOIN users AS u ON u.id = a.user_id WHERE a.email = ? AND u.role = 'buyer'""",
         (email,),
     ).fetchone()
@@ -76,6 +76,8 @@ def login(db: sqlite3.Connection, email: str, password: str) -> tuple[int, str]:
     digest = _hash_password(password_bytes, row["salt"] if row else secrets.token_bytes(16))
     if not row or not secrets.compare_digest(row["password_hash"], digest):
         raise LoginFailed("Неверная почта или пароль.")
+    if row["blocked"]:
+        raise LoginFailed("Администратор заблокировал аккаунт.")
     return row["user_id"], email
 
 
@@ -83,16 +85,16 @@ class Sessions:
     """Сеансы действуют до выхода или остановки сервера. В БД токены не попадают."""
 
     def __init__(self):
-        self._buyers: dict[str, int] = {}
+        self._buyers: dict[str, tuple[int, int]] = {}
         self._lock = Lock()
 
-    def start(self, user_id: int) -> str:
+    def start(self, user_id: int, version: int) -> str:
         token = secrets.token_urlsafe(32)
         with self._lock:
-            self._buyers[token] = user_id
+            self._buyers[token] = user_id, version
         return token
 
-    def buyer(self, token: str) -> int | None:
+    def buyer(self, token: str) -> tuple[int, int] | None:
         with self._lock:
             return self._buyers.get(token)
 

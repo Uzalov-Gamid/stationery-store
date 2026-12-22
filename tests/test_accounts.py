@@ -12,10 +12,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 
+from accounts import login, register
 from server import create_server
 from store import (
-    _install_base, _install_reviews, _upgrade_catalog, get_order, list_reviews, open_store,
-    place_order, save_review,
+    OrderError, _install_accounts, _install_base, _install_inventory, _install_reviews,
+    _upgrade_catalog, get_order, list_reviews, open_store, place_order, set_customer_blocked,
 )
 
 
@@ -115,6 +116,36 @@ class AccountTests(unittest.TestCase):
             mine = [r["text"] for r in reviews if r["mine"]]
             self.assertEqual(mine, [f"Отзыв {buyer['id']}"])
 
+    def test_block_revokes_all_sessions_even_after_unblock(self):
+        one = self.request(self.guest, "/register", self.details)
+        second = self.request(self.guest, "/login", self.details)
+        cart = {"request_id": "original", "items": [
+            {"product_id": 1, "quantity": 1, "unit_price_kopecks": 6000},
+        ]}
+        receipt = self.request(one["token"], "/orders", cart)
+        with closing(open_store(self.path)) as db:
+            for user_id in (1, 2, 999):
+                with self.assertRaises(OrderError):
+                    set_customer_blocked(db, user_id, True)
+            set_customer_blocked(db, one["id"], True)
+            set_customer_blocked(db, one["id"], True)
+            self.assertEqual(db.execute("SELECT session_version FROM accounts").fetchone()[0], 1)
+            blocked = self.request(self.guest, "/login", self.details, 401)
+            self.assertIn("заблокировал", blocked["error"])
+            wrong = self.details | {"password": secrets.token_urlsafe()}
+            self.assertNotEqual(self.request(self.guest, "/login", wrong, 401), blocked)
+            for path in ("/products", "/orders", "/products/1/reviews", "/me/reviews"):
+                self.request(one["token"], path, status=401)
+            self.request(one["token"], "/orders", cart | {"request_id": "blocked"}, 401)
+            self.request(one["token"], "/products/1/reviews", {"rating": 5, "text": "Да"}, 401)
+            self.assertEqual(self.request(self.staff, "/orders"), [receipt])
+            self.assertEqual(self.request(self.guest, "/products/1/reviews"), [])
+            set_customer_blocked(db, one["id"], False)
+        self.request(one["token"], "/orders", status=401)
+        self.request(second["token"], "/orders", status=401)
+        new = self.request(self.guest, "/login", self.details)
+        self.assertEqual(self.request(new["token"], "/orders"), [receipt])
+
     def test_invalid_input_and_unknown_account(self):
         for body in ([], {}, self.details | {"role": "staff"}, self.details | {"id": 2}):
             self.request(self.guest, "/register", body, 400)
@@ -155,6 +186,36 @@ class AccountTests(unittest.TestCase):
 
 
 class AccountMigrationTests(unittest.TestCase):
+    def test_v5_preserves_account_order_review_and_catalog(self):
+        path = Path(self.enterContext(TemporaryDirectory())) / "shop.db"
+        email, password = "buyer@example.org", secrets.token_urlsafe()
+        with closing(sqlite3.connect(path, isolation_level=None)) as db:
+            db.row_factory = sqlite3.Row
+            _install_base(db)
+            _upgrade_catalog(db)
+            _install_reviews(db)
+            _install_accounts(db)
+            _install_inventory(db)
+            db.execute("PRAGMA user_version = 5")
+            user_id, _ = register(db, email, password)
+            receipt = place_order(db, user_id, {1: 1}, "before-moderation")
+            db.execute("INSERT INTO reviews (product_id, buyer_id, rating, text) VALUES (1, ?, 4, ?)",
+                       (user_id, "В клетку."))
+            before = db.execute("SELECT * FROM products ORDER BY id").fetchall()
+        with closing(open_store(path)) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(login(db, email, password), (user_id, email))
+            self.assertEqual(get_order(db, user_id, receipt.id), receipt)
+            self.assertEqual(list_reviews(db, user_id, 1)[0]["text"], "В клетку.")
+            self.assertEqual(db.execute("SELECT * FROM products ORDER BY id").fetchall(), before)
+            for table, flag, version in (("accounts", "blocked", "session_version"),
+                                         ("reviews", "hidden", "revision")):
+                row = db.execute(f"SELECT {flag}, {version} FROM {table}").fetchone()
+                self.assertEqual(tuple(row), (0, 0))
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.execute(f"UPDATE {table} SET {flag} = 2")
+            self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
     def test_v3_orders_and_guest_reviews_survive(self):
         path = Path(self.enterContext(TemporaryDirectory())) / "shop.db"
         with closing(sqlite3.connect(path, isolation_level=None)) as db:
@@ -164,9 +225,12 @@ class AccountMigrationTests(unittest.TestCase):
             _install_reviews(db)
             db.execute("PRAGMA user_version = 3")
             receipt = place_order(db, 1, {1: 1}, "before-registration")
-            reviews = save_review(db, 1, 1, 4, "Подходит для конспектов.")
+            db.execute("INSERT INTO reviews (product_id, buyer_id, rating, text) VALUES (1, 1, 4, ?)",
+                       ("Подходит для конспектов.",))
+            reviews = [dict(db.execute("SELECT rating, text, created_at FROM reviews").fetchone(),
+                            mine=True)]
         with closing(open_store(path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM accounts").fetchone()[0], 0)
             self.assertEqual(get_order(db, 1, receipt.id), receipt)
             self.assertEqual(list_reviews(db, 1, 1), reviews)

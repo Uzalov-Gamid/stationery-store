@@ -2,11 +2,12 @@
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 ART_SUPPLY_SKUS = frozenset({
     "4547315355471",  # Цветные карандаши
     "4550182110982",  # Скетчбук F4
@@ -151,6 +152,17 @@ def _install_inventory(db: sqlite3.Connection):
     )
 
 
+def _install_moderation(db: sqlite3.Connection):
+    db.execute("""ALTER TABLE accounts ADD COLUMN blocked INTEGER NOT NULL
+                  DEFAULT 0 CHECK (blocked IN (0, 1))""")
+    db.execute("""ALTER TABLE accounts ADD COLUMN session_version INTEGER NOT NULL
+                  DEFAULT 0 CHECK (session_version >= 0)""")
+    db.execute("""ALTER TABLE reviews ADD COLUMN hidden INTEGER NOT NULL
+                  DEFAULT 0 CHECK (hidden IN (0, 1))""")
+    db.execute("""ALTER TABLE reviews ADD COLUMN revision INTEGER NOT NULL
+                  DEFAULT 0 CHECK (revision >= 0)""")
+
+
 def _upgrade_store(db: sqlite3.Connection):
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -158,7 +170,7 @@ def _upgrade_store(db: sqlite3.Connection):
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == SCHEMA_VERSION:
             return
-        if version not in (0, 1, 2, 3, 4):
+        if version not in (0, 1, 2, 3, 4, 5):
             raise OrderError("Версия базы магазина не поддерживается.")
         if version == 0:
             _install_base(db)
@@ -189,6 +201,9 @@ def _upgrade_store(db: sqlite3.Connection):
         if version < 5:
             _install_inventory(db)
 
+        if version < 6:
+            _install_moderation(db)
+
         db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
@@ -211,6 +226,48 @@ def _role(db: sqlite3.Connection, user_id: int) -> str:
         if user:
             return user["role"]
     raise OrderError("Пользователь не найден.")
+
+
+@contextmanager
+def _write(db: sqlite3.Connection):
+    # Для запроса из приложения проверка сеанса уже открыла транзакцию.
+    if db.in_transaction:
+        yield
+    else:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            yield
+
+
+def set_customer_blocked(db: sqlite3.Connection, user_id: int, blocked: bool):
+    """При блокировке отозвать все ранее выданные сеансы этого покупателя."""
+    if type(user_id) is not int or not 2 < user_id < 2**63 or type(blocked) is not bool:
+        raise OrderError("Укажите зарегистрированного покупателя.")
+    with _write(db):
+        changed = db.execute(
+            """UPDATE accounts SET blocked = ?,
+                   session_version = session_version + CASE WHEN blocked = 0 AND ? THEN 1 ELSE 0 END
+               WHERE user_id = ? AND user_id IN (SELECT id FROM users WHERE role = 'buyer')""",
+            (blocked, blocked, user_id),
+        )
+        if not changed.rowcount:
+            raise OrderError("Аккаунт покупателя не найден.")
+
+
+def set_review_hidden(db: sqlite3.Connection, product_id: int, buyer_id: int,
+                      revision: int, hidden: bool):
+    """Скрыть или вернуть именно ту редакцию, которую прочитал администратор."""
+    if (any(type(n) is not int or not 0 < n < 2**63 for n in (product_id, buyer_id))
+            or type(revision) is not int or not 0 <= revision < 2**63 or type(hidden) is not bool):
+        raise OrderError("Обновите список отзывов.")
+    with _write(db):
+        changed = db.execute(
+            """UPDATE reviews SET hidden = ?, revision = revision + 1
+               WHERE product_id = ? AND buyer_id = ? AND revision = ? AND hidden <> ?""",
+            (hidden, product_id, buyer_id, revision, hidden),
+        )
+        if not changed.rowcount:
+            raise OrderError("Отзыв изменился или больше недоступен. Обновите список.")
 
 
 def _selling_price(sku: str, regular_kopecks: int) -> int:
@@ -254,7 +311,7 @@ def _check_review_access(db: sqlite3.Connection, buyer_id: int, product_id: int)
 def _review_rows(db: sqlite3.Connection, buyer_id: int, product_id: int) -> list[dict]:
     rows = db.execute(
         """SELECT rating, text, created_at, buyer_id = ? AS mine
-           FROM reviews WHERE product_id = ? ORDER BY created_at DESC, rowid DESC""",
+           FROM reviews WHERE product_id = ? AND hidden = 0 ORDER BY created_at DESC, rowid DESC""",
         (buyer_id, product_id),
     )
     return [dict(row) | {"mine": bool(row["mine"])} for row in rows]
@@ -270,7 +327,7 @@ def list_my_reviews(db: sqlite3.Connection, buyer_id: int) -> list[dict]:
         raise OrderError("Отзывы доступны только покупателям.")
     rows = db.execute(
         """SELECT product_id, rating, text, created_at FROM reviews
-           WHERE buyer_id = ? AND product_id IN (SELECT id FROM products WHERE archived = 0)
+           WHERE buyer_id = ? AND hidden = 0 AND product_id IN (SELECT id FROM products WHERE archived = 0)
            ORDER BY created_at DESC, rowid DESC""",
         (buyer_id,),
     )
@@ -285,15 +342,17 @@ def save_review(db: sqlite3.Connection, buyer_id: int, product_id: int,
     if not 1 <= len(text) <= 700 or not text.isprintable():
         raise InvalidReview("Напишите отзыв длиной от 1 до 700 символов.")
 
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with _write(db):
         _check_review_access(db, buyer_id, product_id)
-        db.execute(
+        saved = db.execute(
             """INSERT INTO reviews (product_id, buyer_id, rating, text) VALUES (?, ?, ?, ?)
                ON CONFLICT(product_id, buyer_id) DO UPDATE SET
-               rating = excluded.rating, text = excluded.text, created_at = CURRENT_TIMESTAMP""",
+               rating = excluded.rating, text = excluded.text, created_at = CURRENT_TIMESTAMP,
+               revision = reviews.revision + 1 WHERE reviews.hidden = 0""",
             (product_id, buyer_id, rating, text),
         )
+        if not saved.rowcount:
+            raise InvalidReview("Администратор скрыл этот отзыв. Изменение временно недоступно.")
         return _review_rows(db, buyer_id, product_id)
 
 
@@ -351,9 +410,8 @@ def place_order(db: sqlite3.Connection, buyer_id: int, items: dict[int, int],
         if type(quantity) is not int or not 0 < quantity < 2**63:
             raise OrderError("Введите целое количество больше нуля.")
 
-    # Все списания и запись заказа фиксируются вместе при выходе из with.
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    # Все списания и запись заказа фиксируются вместе.
+    with _write(db):
         if _role(db, buyer_id) != "buyer":
             raise OrderError("Оформить заказ может только покупатель.")
         previous = db.execute(

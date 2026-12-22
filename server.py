@@ -6,7 +6,7 @@ import json
 import re
 import socket
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -87,8 +87,9 @@ class _Handler(BaseHTTPRequestHandler):
             for key, user_id in self.server.tokens:
                 if hmac.compare_digest(token, key):
                     return user_id, token
-            user_id = self.server.sessions.buyer(token)
-            if user_id is not None:
+            session = self.server.sessions.buyer(token)
+            if session is not None:
+                user_id, self._session_version = session
                 return user_id, token
         raise RequestError(401, "Для доступа нужен действующий токен.")
 
@@ -130,13 +131,36 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             with closing(open_store(self.server.db_path)) as db:
                 buyer_id, email = action(db, body["email"], body["password"])
+                version = self._account_version(db, buyer_id)
         except InvalidAccount as exc:
             raise RequestError(400, str(exc)) from exc
         except LoginFailed as exc:
             raise RequestError(401, str(exc)) from exc
         except EmailTaken as exc:
             raise RequestError(409, str(exc)) from exc
-        return {"token": self.server.sessions.start(buyer_id), "email": email, "id": buyer_id}
+        return {"token": self.server.sessions.start(buyer_id, version), "email": email, "id": buyer_id}
+
+    @staticmethod
+    def _account_version(db, user_id):
+        row = db.execute(
+            "SELECT blocked, session_version FROM accounts WHERE user_id = ?", (user_id,)
+        ).fetchone()
+        if not row or row["blocked"]:
+            raise RequestError(401, "Администратор заблокировал аккаунт.")
+        return row["session_version"]
+
+    @contextmanager
+    def _store(self, user_id):
+        # Проверяем сеанс и выполняем операцию в одной транзакции.
+        with closing(open_store(self.server.db_path)) as db, db:
+            if self.command == "GET":
+                db.execute("BEGIN")
+            elif user_id not in (BUYER, STAFF):
+                db.execute("BEGIN IMMEDIATE")
+            if user_id not in (BUYER, STAFF):
+                if self._account_version(db, user_id) != self._session_version:
+                    raise RequestError(401, "Сеанс завершён. Войдите заново.")
+            yield db
 
     def _reviews(self, user_id, product_id):
         if user_id == STAFF:
@@ -146,7 +170,7 @@ class _Handler(BaseHTTPRequestHandler):
             body = self._body()
             if not isinstance(body, dict) or body.keys() != {"rating", "text"}:
                 raise RequestError(400, "Передайте оценку и текст отзыва.")
-        with closing(open_store(self.server.db_path)) as db:
+        with self._store(user_id) as db:
             try:
                 if body is None:
                     return list_reviews(db, user_id, product_id)
@@ -164,7 +188,7 @@ class _Handler(BaseHTTPRequestHandler):
                 raise RequestError(403, "Отзывы доступны только покупателям.")
             if self.command != "GET":
                 raise RequestError(405, "Ваши отзывы доступны только для чтения.")
-            with closing(open_store(self.server.db_path)) as db:
+            with self._store(user_id) as db:
                 return list_my_reviews(db, user_id)
         reviews = re.fullmatch(r"/products/([1-9][0-9]{0,18})/reviews", self.path)
         if reviews:
@@ -178,7 +202,7 @@ class _Handler(BaseHTTPRequestHandler):
             if bool(pack) != (user_id == STAFF):
                 raise RequestError(403, "Недостаточно прав для этой операции.")
             body = self._body()
-            with closing(open_store(self.server.db_path)) as db:
+            with self._store(user_id) as db:
                 if not pack:
                     return _receipt(_checkout(db, user_id, body))
                 if body != {} or int(pack[1]) >= 2**63:
@@ -190,10 +214,9 @@ class _Handler(BaseHTTPRequestHandler):
 
         if pack:
             raise RequestError(405, "Для сборки заказа нужен POST.")
-        with closing(open_store(self.server.db_path)) as db:
+        with self._store(user_id) as db:
             if self.path == "/products":
                 return list_products(db)
-            db.execute("BEGIN")
             orders = db.execute(
                 """SELECT id FROM orders WHERE buyer_id = ? OR ?
                    ORDER BY created_at DESC, id DESC""", (user_id, user_id == STAFF)
