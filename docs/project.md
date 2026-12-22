@@ -9,7 +9,7 @@
 | Часть | Решение |
 |---|---|
 | Каталог и корзина | [PySide6-Essentials](https://pypi.org/project/PySide6-Essentials/) 6.12.1. Qt Quick и Qt Quick Controls позволяют использовать одну разметку на широком и узком экранах |
-| Веб-панель | [Django 6.0.11](../requirements-web.txt). [Формы сотрудника](../panel/forms.py), каталог, архив и [печатная ведомость](../panel/templates/report.html). Установка дополнительно к [зависимостям Qt](../requirements.txt) |
+| Веб-панель | [Django 6.0.11](../requirements-web.txt). [Формы сотрудника](../panel/forms.py), каталог, архив и [печатная ведомость](../panel/templates/report.html). Работает отдельно. Для совместного запуска с витриной нужны [зависимости Qt](../requirements.txt) |
 | Заказы | Python, модуль [store.py](../store.py). Вызовы оформления и сборки можно проверять без графического интерфейса |
 | Данные | [sqlite3](https://docs.python.org/3/library/sqlite3.html), четыре исходные таблицы в [schema.sql](../schema.sql) и две дополнительные в [миграциях](../store.py). Суммы в копейках, списание и создание заказа в одной транзакции. Магазин использует `store.sqlite3`, служебные таблицы Django находятся в `panel.sqlite3` |
 | Мобильный клиент | При подготовке [сборки Android](https://doc.qt.io/qtforpython-6/deployment/deployment-pyside6-android-deploy.html) проверить совместимость JDK, SDK, NDK и пакетов Qt. Подтвердить запуск на устройстве или эмуляторе |

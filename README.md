@@ -59,6 +59,18 @@
 <a id="setup"></a>
 ## Запуск из исходников
 
+Для отдельного показа веб-панели достаточно Python 3.14 и Django из [requirements-web.txt](requirements-web.txt). Выполните в папке проекта в новом окружении на Mac или Linux.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python web.py --demo
+```
+
+Команда открывает только браузер. Учётная запись для показа — `manager`, пароль задаётся в терминале. Уберите `--demo`, чтобы сохранять каталог между запусками.
+
+### Совместный запуск с витриной Qt
+
 Понадобятся Python 3.14 и [uv](https://docs.astral.sh/uv/). В папке с актуальными исходниками и файлом `panel.command` создайте окружение и установите [PySide6-Essentials](requirements.txt) и [Django](requirements-web.txt). Если окружение `.venv` уже настроено, начните со второй команды.
 
 ```sh
