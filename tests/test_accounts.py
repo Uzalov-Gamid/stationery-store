@@ -166,7 +166,7 @@ class AccountMigrationTests(unittest.TestCase):
             receipt = place_order(db, 1, {1: 1}, "before-registration")
             reviews = save_review(db, 1, 1, 4, "Подходит для конспектов.")
         with closing(open_store(path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM accounts").fetchone()[0], 0)
             self.assertEqual(get_order(db, 1, receipt.id), receipt)
             self.assertEqual(list_reviews(db, 1, 1), reviews)

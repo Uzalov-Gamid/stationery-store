@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 ART_SUPPLY_SKUS = frozenset({
     "4547315355471",  # Цветные карандаши
     "4550182110982",  # Скетчбук F4
@@ -119,6 +119,38 @@ def _install_reviews(db: sqlite3.Connection):
     )
 
 
+def _install_accounts(db: sqlite3.Connection):
+    db.execute(
+        """CREATE TABLE accounts (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) CHECK (user_id > 2),
+            email TEXT NOT NULL UNIQUE,
+            salt BLOB NOT NULL CHECK (length(salt) = 16),
+            password_hash BLOB NOT NULL CHECK (length(password_hash) = 32)
+        ) STRICT"""
+    )
+
+
+def _install_inventory(db: sqlite3.Connection):
+    db.execute(
+        """ALTER TABLE products ADD COLUMN archived INTEGER NOT NULL
+           DEFAULT 0 CHECK (archived IN (0, 1))"""
+    )
+    db.execute(
+        """ALTER TABLE products ADD COLUMN revision INTEGER NOT NULL
+           DEFAULT 0 CHECK (revision >= 0)"""
+    )
+    # Покупка и правка в панели одинаково делают открытую форму устаревшей.
+    # Само изменение revision не запускает этот триггер повторно.
+    db.execute(
+        """CREATE TRIGGER product_revision
+           AFTER UPDATE OF sku, name, brand, category, description, price_kopecks, stock, archived
+           ON products
+           BEGIN
+               UPDATE products SET revision = OLD.revision + 1 WHERE id = NEW.id;
+           END"""
+    )
+
+
 def _upgrade_store(db: sqlite3.Connection):
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -126,7 +158,7 @@ def _upgrade_store(db: sqlite3.Connection):
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == SCHEMA_VERSION:
             return
-        if version not in (0, 1, 2, 3):
+        if version not in (0, 1, 2, 3, 4):
             raise OrderError("Версия базы магазина не поддерживается.")
         if version == 0:
             _install_base(db)
@@ -151,14 +183,12 @@ def _upgrade_store(db: sqlite3.Connection):
         if version < 3:
             _install_reviews(db)
 
-        db.execute(
-            """CREATE TABLE accounts (
-                user_id INTEGER PRIMARY KEY REFERENCES users(id) CHECK (user_id > 2),
-                email TEXT NOT NULL UNIQUE,
-                salt BLOB NOT NULL CHECK (length(salt) = 16),
-                password_hash BLOB NOT NULL CHECK (length(password_hash) = 32)
-            ) STRICT"""
-        )
+        if version < 4:
+            _install_accounts(db)
+
+        if version < 5:
+            _install_inventory(db)
+
         db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
 
@@ -194,7 +224,7 @@ def list_products(db: sqlite3.Connection) -> list[dict]:
     products = []
     for row in db.execute(
         """SELECT id, sku, name, price_kopecks, stock, brand, category, description
-           FROM products ORDER BY id"""
+           FROM products WHERE archived = 0 ORDER BY id"""
     ):
         product = dict(row)
         price = _selling_price(row["sku"], row["price_kopecks"])
@@ -205,11 +235,19 @@ def list_products(db: sqlite3.Connection) -> list[dict]:
     return products
 
 
+def _active_product(db: sqlite3.Connection, product_id: int) -> sqlite3.Row | None:
+    row = db.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+    # В базах до версии 5 все товары активны.
+    if row and "archived" in row.keys() and row["archived"]:
+        return None
+    return row
+
+
 def _check_review_access(db: sqlite3.Connection, buyer_id: int, product_id: int):
     if _role(db, buyer_id) != "buyer":
         raise OrderError("Отзывы доступны только покупателям.")
     if (type(product_id) is not int or not 0 < product_id < 2**63
-            or not db.execute("SELECT 1 FROM products WHERE id = ?", (product_id,)).fetchone()):
+            or _active_product(db, product_id) is None):
         raise ProductNotFound("Товар не найден.")
 
 
@@ -232,7 +270,8 @@ def list_my_reviews(db: sqlite3.Connection, buyer_id: int) -> list[dict]:
         raise OrderError("Отзывы доступны только покупателям.")
     rows = db.execute(
         """SELECT product_id, rating, text, created_at FROM reviews
-           WHERE buyer_id = ? ORDER BY created_at DESC, rowid DESC""",
+           WHERE buyer_id = ? AND product_id IN (SELECT id FROM products WHERE archived = 0)
+           ORDER BY created_at DESC, rowid DESC""",
         (buyer_id,),
     )
     return [dict(row) for row in rows]
@@ -274,9 +313,7 @@ def get_order(db: sqlite3.Connection, user_id: int, order_id: int) -> Order:
 
 def _reserve(db: sqlite3.Connection, order_id: int, product_id: int, quantity: int,
              expected_price: int | None):
-    product = db.execute(
-        "SELECT sku, name, price_kopecks, stock FROM products WHERE id = ?", (product_id,)
-    ).fetchone()
+    product = _active_product(db, product_id)
     if product is None:
         raise OrderError("Один из товаров больше не продаётся.")
     price = _selling_price(product["sku"], product["price_kopecks"])

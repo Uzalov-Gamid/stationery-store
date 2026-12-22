@@ -42,7 +42,7 @@ class CatalogTests(unittest.TestCase):
             receipt = place_order(db, 1, {1: 2}, "old")
             db.execute("UPDATE products SET price_kopecks = 7300 WHERE id = 1")
         with closing(open_store(self.path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM products").fetchone()[0], 36)
             product = db.execute("SELECT * FROM products WHERE id = 1").fetchone()
             self.assertEqual((product["stock"], product["price_kopecks"]), (22, 7300))
@@ -83,7 +83,10 @@ class CatalogTests(unittest.TestCase):
                         db.execute("UPDATE products SET description = ? WHERE sku = ?",
                                    (old[custom] + " Моя пометка.", custom))
                         db.execute("UPDATE products SET description = ? WHERE id = 1", (old[custom],))
-                        expected = {p["sku"]: dict(p) for p in db.execute("SELECT * FROM products")}
+                        expected = {
+                            p["sku"]: dict(p, archived=0, revision=0)
+                            for p in db.execute("SELECT * FROM products")
+                        }
                         for sku in old.keys() - {custom}:
                             expected[sku]["description"] = current[sku]
                     with closing(open_store(self.path)) as db:
@@ -132,7 +135,10 @@ class CatalogTests(unittest.TestCase):
 
         catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
         fields = ("id", "sku", "name", "price_kopecks", "stock", "brand", "category", "description")
-        expected = [{k: p[k] for k in fields} for p in sorted(catalog, key=lambda p: p["id"])]
+        expected = [
+            {k: p[k] for k in fields} | {"archived": 0, "revision": 0}
+            for p in sorted(catalog, key=lambda p: p["id"])
+        ]
         with ThreadPoolExecutor(max_workers=2) as pool:
             jobs = [pool.submit(read_catalog) for _ in range(2)]
             for job in jobs:

@@ -30,11 +30,13 @@ class ReviewMigrationTests(unittest.TestCase):
             db.execute("PRAGMA user_version = 2")
             self.order = place_order(db, 1, {1: 2}, "prior-order")
             db.execute("UPDATE products SET price_kopecks = 7300, stock = 0 WHERE id = 1")
-            self.products = db.execute("SELECT * FROM products ORDER BY id").fetchall()
+            self.products = db.execute(
+                "SELECT *, 0 AS archived, 0 AS revision FROM products ORDER BY id"
+            ).fetchall()
 
     def test_v2_upgrade_preserves_orders_catalog_and_reviews_on_restart(self):
         with closing(open_store(self.path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
             self.assertEqual(list_reviews(db, 1, 1), [])
             review = save_review(db, 1, 1, 4, "Бумага плотная.")
         with closing(open_store(self.path)) as db:
