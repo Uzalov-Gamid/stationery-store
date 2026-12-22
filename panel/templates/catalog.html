@@ -3,18 +3,16 @@
 <div class="headline">
   <h1>Товары</h1>
   <div class="actions">
-    <a class="button" href="{% url 'report' %}{% querystring %}" id="report">Ведомость</a>
-    <a class="button primary" href="{% url 'add' %}"><span class="plus">+</span> Добавить товар</a>
+    <a class="button" href="{% url 'report' %}{% querystring %}" id="report" aria-label="Ведомость">{% include "icon.html" with icon="list" %}<span>Ведомость</span></a>
+    <a class="button primary" href="{% url 'add' %}">{% include "icon.html" with icon="plus" %} Добавить товар</a>
   </div>
 </div>
-<div class="tabs">
-  {% for key, name, count in tabs %}
-    <a href="{% querystring tab=key %}" {% if key == tab %}aria-current="page"{% endif %}>{{ name }} <span>{{ count }}</span></a>
-  {% endfor %}
-</div>
+{% include "tabs.html" %}
 <form class="filter" method="get">
   <input type="hidden" name="tab" value="{{ tab }}">
-  <input type="search" name="q" value="{{ query }}" placeholder="Название, артикул или бренд" maxlength="160" aria-label="Поиск">
+  <label class="search">{% include "icon.html" with icon="search" %}
+    <input type="search" name="q" value="{{ query }}" placeholder="Название, артикул или бренд" maxlength="160" aria-label="Поиск">
+  </label>
   <select name="category" aria-label="Категория"><option value="">Все категории</option>
     {% for c in categories %}<option{% if category == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>
@@ -23,13 +21,16 @@
 </form>
 {% if tab == 'archive' %}<p>Эти товары скрыты от покупателей. Прошлые заказы сохранены.</p>{% endif %}
 {% if tab == 'low' %}<p>Осталось от одной до пяти штук.</p>{% endif %}
-<div class="listing">
-  <div class="row heading"><div>Товар и артикул</div><div>Категория</div><div>Цена</div><div>Остаток</div><div></div></div>
+<div class="listing" data-revision="{{ revision }}">
+  <div class="row heading"><div>Товар и артикул</div><div>Категория</div><div>Цена</div><div>Остаток</div></div>
   {% for row in rows %}
     <div class="row item">
       <div class="identity">
-        {% if row.archived %}<b>{{ row.name }}</b>{% else %}<a href="{% url 'edit' row.id %}">{{ row.name }}</a>{% endif %}
-        <small>{{ row.sku }}{% if row.brand %} · {{ row.brand }}{% endif %}</small>
+        {% include "thumbnail.html" with image=row.image %}
+        <div>
+          {% if row.archived %}<b>{{ row.name }}</b>{% else %}<a href="{% url 'edit' row.id %}">{{ row.name }}</a>{% endif %}
+          <small>{% if row.brand %}{{ row.brand }} · {% endif %}{{ row.sku }}</small>
+        </div>
       </div>
       <div class="category">{{ row.category }}</div>
       <div class="price">{{ row.price }} ₽{% if row.regular != row.price %}<small><s>{{ row.regular }} ₽</s></small>{% endif %}</div>
@@ -39,7 +40,7 @@
           <input type="hidden" name="revision" value="{{ row.revision }}"><button class="compact">Вернуть</button>
         </form>
       {% else %}
-        <a class="button compact" href="{% url 'edit' row.id %}" aria-label="Изменить {{ row.name }}">Изменить</a>
+        <a class="compact" href="{% url 'edit' row.id %}" aria-label="Изменить {{ row.name }}">{% include "icon.html" with icon="edit" %}</a>
       {% endif %}
     </div>
   {% empty %}

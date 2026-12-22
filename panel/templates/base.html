@@ -8,19 +8,36 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M3 6.9 12 2l9 4.9v10.2L12 22l-9-4.9ZM3 6.9l9 5 9-5M12 12v10M7.4 4.5l9.1 5v3.2"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M5 2.5h10l4 4v15H5zM9 10h6M9 14h6M9 18h3"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2.1 5.1L21 21"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M3 21l1-5L17 3l4 4L8 20zM14.5 5.5l4 4"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></symbol>
+</svg>
 <header><nav>
-  <a class="brand" href="/"><img src="/mark.svg" alt="" width="40" height="40">Лист</a>
-  <span class="division">Управление магазином</span>
-  {% if demo %}<span class="tag">Демо</span>{% endif %}
+  <a class="brand" href="/" aria-label="Лист"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M5 0h5L5 22H0zm8 0h5l-5 22H8zm8 0h5l-5 22h-5z"/></svg>ЛИСТ</a>
   {% if user.is_staff %}
+    <div class="sections">
+      <a href="/" {% if request.resolver_match.url_name != 'orders' %}aria-current="page"{% endif %}>{% include "icon.html" with icon="grid" %}Товары</a>
+      <a href="{% url 'orders' %}" {% if request.resolver_match.url_name == 'orders' %}aria-current="page"{% endif %}>{% include "icon.html" with icon="box" %}Заказы<span id="pending" aria-live="polite"></span></a>
+    </div>
     <form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}
-      <span>{{ user.username }}</span><button class="link">Выйти</button>
+      <span>{% if demo %}Демо · {% endif %}{{ user.username }}</span>
+      <button class="link" aria-label="Выйти">{% include "icon.html" with icon="exit" %}<span>Выйти</span></button>
     </form>
+  {% else %}
+    <span class="division">Управление магазином{% if demo %} · Демо{% endif %}</span>
   {% endif %}
 </nav></header>
 <main>
 {% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
+{% if user.is_staff %}<script src="/refresh.js"></script>{% endif %}
 </body>
 </html>

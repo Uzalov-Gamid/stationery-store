@@ -7,6 +7,11 @@ class StaffLogin(AuthenticationForm):
     error_messages = {"invalid_login": "Проверьте имя и пароль сотрудника.",
                       "inactive": "Доступ приостановлен."}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
+        self.fields["password"].widget.attrs["autofocus"] = True
+
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
         if not user.is_staff:

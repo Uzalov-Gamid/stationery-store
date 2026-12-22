@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Заказы{% endblock %}
+{% block content %}
+<div class="headline">
+  <h1>Заказы</h1>
+  <a class="link" href="{{ request.get_full_path }}">Обновить</a>
+</div>
+<p id="offline" role="status" hidden>Не удалось обновить очередь. Повторяем подключение…</p>
+<section id="orders" data-revision="{{ count }}:{{ pending }}" data-selection="{{ selected.id }}">
+{% include "tabs.html" %}
+{% if selected %}
+  <div class="workspace">
+    <div class="queue" aria-label="Очередь">
+      {% for row in queue %}
+        <a href="{% querystring order=row.id %}#receipt" {% if row.id == selected.id %}aria-current="true"{% endif %}>
+          <div><b>№ {{ row.id|stringformat:"03d" }}</b> <b>{{ row.total }} ₽</b></div>
+          <div><time>{{ row.placed|date:"d.m · H:i" }}</time> <span>{% if row.status == 'new' %}В работе{% else %}Собран{% endif %}</span></div>
+        </a>
+      {% endfor %}
+    </div>
+    <article id="receipt">
+      <h2>Заказ № {{ selected.id|stringformat:"03d" }}</h2>
+      <time>{{ selected.placed|date:"d.m.Y · H:i" }} МСК</time>
+      <div class="stages">
+        <i>{% include "icon.html" with icon="check" %}</i>Принят
+        <span></span>
+        {% if selected.status == "packed" %}<i>{% include "icon.html" with icon="check" %}</i>Собран
+        {% else %}<i class="future"></i>Собран{% endif %}
+      </div>
+      {% for line in selected.lines %}
+        <div class="line">
+          {% include "thumbnail.html" with image=line.image %}
+          <div><b>{{ line.name }}</b><small>{{ line.sku }} · {{ line.quantity }} × {{ line.price }} ₽</small></div>
+          <b>{{ line.amount }} ₽</b>
+        </div>
+      {% endfor %}
+      <div class="sum"><span>Итого</span><span>{{ selected.total }} ₽</span></div>
+      {% if selected.status == "new" %}
+        <form action="{% url 'pack' selected.id %}" method="post">
+          {% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+          <button class="primary">{% include "icon.html" with icon="check" %} Заказ собран</button>
+        </form>
+      {% endif %}
+    </article>
+  </div>
+{% else %}
+  <div class="empty">
+    {% include "icon.html" with icon="box" %}
+    {% if tab == 'packed' %}<h2>Собранных заказов пока нет</h2><a href="?tab=new">Перейти к сборке</a>
+    {% else %}<h2>Очередь пуста</h2><p>Новые заказы появятся здесь автоматически.</p>{% endif %}
+  </div>
+{% endif %}
+</section>
+{% endblock %}

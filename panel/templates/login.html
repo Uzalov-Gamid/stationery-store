@@ -1,13 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Вход{% endblock %}
+{% block title %}Вход для сотрудников{% endblock %}
 {% block content %}
 <form class="login" method="post">{% csrf_token %}
-  <h1>Вход в панель</h1>
-  <p>Управление каталогом и остатками магазина.</p>
+  <h1>Вход для сотрудников</h1>
+  <p>Каталог, остатки и сборка заказов</p>
   {{ form.non_field_errors }}
   <label>Имя сотрудника{{ form.username }}{{ form.username.errors }}</label>
   <label>Пароль{{ form.password }}{{ form.password.errors }}</label>
   <input type="hidden" name="next" value="{{ next }}">
-  <button class="primary">Войти</button>
+  <button class="primary">Войти {% include "icon.html" with icon="arrow" %}</button>
+  <details><summary>Как получить доступ?</summary>
+    {% if demo %}Для показа используйте пароль, заданный в терминале при запуске демо. При следующем показе вы зададите его заново.
+    {% else %}Владелец магазина задаёт пароль для manager при первом запуске панели на этом компьютере. Если вы сотрудник, обратитесь к владельцу.{% endif %}
+    Аккаунт покупателя здесь не действует.
+  </details>
 </form>
 {% endblock %}

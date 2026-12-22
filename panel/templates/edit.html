@@ -3,7 +3,7 @@
 {% block content %}
 <section class="editor">
   <a href="/" class="back">← Товары</a>
-  <h1>{% if product %}Карточка товара{% else %}Новый товар{% endif %}</h1>
+  <div class="headline"><h1>{% if product %}Карточка товара{% else %}Новый товар{% endif %}</h1>{% if image %}{% include "thumbnail.html" %}{% endif %}</div>
   <form method="post">
     {% csrf_token %}{{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
     {% if conflict %}<p><a href="{% url 'edit' product.id %}">Загрузить актуальные данные</a></p>{% endif %}

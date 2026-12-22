@@ -1,0 +1,5 @@
+<div class="tabs">
+  {% for key, name, count in tabs %}
+    <a href="{% querystring tab=key order=None %}" {% if key == tab %}aria-current="page"{% endif %}>{{ name }} <span>{{ count }}</span></a>
+  {% endfor %}
+</div>
