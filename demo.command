@@ -1,8 +1,9 @@
 #!/bin/zsh -f
 set -eu
+umask 077
 cd -- "${0:A:h}"
-if [[ ! -x .venv/bin/python ]]; then
-    print -u2 'Сначала установите зависимости по инструкции в README.md в папке проекта.'
+if [[ ! -x .venv/bin/python ]] || ! .venv/bin/python -c 'import django, PySide6' 2>/dev/null; then
+    print -u2 'Установите зависимости requirements.txt и requirements-web.txt по инструкции в README.md.'
     exit 1
 fi
-exec .venv/bin/python -B main.py --demo --pair
+exec .venv/bin/python -B web.py --demo --buyer
