@@ -1,0 +1,724 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Служебная база Django · panel.sqlite3" id="panel-database">
+    <mxGraphModel grid="0" page="1" pageScale="1" pageWidth="1100" pageHeight="1380" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="auth_user" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="10" y="10" width="480" height="402" />
+        </mxCell>
+        <mxCell id="auth_user-box" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="402" />
+        </mxCell>
+        <mxCell id="auth_user-head" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_user-column-key" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="358" />
+        </mxCell>
+        <mxCell id="auth_user-column-type" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="358" />
+        </mxCell>
+        <mxCell id="auth_user-head-line" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_user-border" parent="auth_user" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="402" />
+        </mxCell>
+        <mxCell id="auth_user-title" parent="auth_user" vertex="1" value="auth_user" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="120" height="44" />
+        </mxCell>
+        <mxCell id="auth_user-ru" parent="auth_user" vertex="1" value="Сотрудники" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="136" y="0" width="331" height="44" />
+        </mxCell>
+        <mxCell id="auth_user-id-key" parent="auth_user" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-id" parent="auth_user" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-id-type" parent="auth_user" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-password" parent="auth_user" vertex="1" value="password" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-password-type" parent="auth_user" vertex="1" value="VARCHAR(128)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-last_login-key" parent="auth_user" vertex="1" value="NULL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="111" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-last_login" parent="auth_user" vertex="1" value="last_login" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-last_login-type" parent="auth_user" vertex="1" value="DATETIME" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_superuser" parent="auth_user" vertex="1" value="is_superuser" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="143" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_superuser-type" parent="auth_user" vertex="1" value="BOOL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="143" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-username-key" parent="auth_user" vertex="1" value="UNIQUE" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="175" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-username" parent="auth_user" vertex="1" value="username" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="175" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-username-type" parent="auth_user" vertex="1" value="VARCHAR(150)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="175" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-last_name" parent="auth_user" vertex="1" value="last_name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="207" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-last_name-type" parent="auth_user" vertex="1" value="VARCHAR(150)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="207" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-email" parent="auth_user" vertex="1" value="email" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="239" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-email-type" parent="auth_user" vertex="1" value="VARCHAR(254)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="239" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_staff" parent="auth_user" vertex="1" value="is_staff" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="271" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_staff-type" parent="auth_user" vertex="1" value="BOOL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="271" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_active" parent="auth_user" vertex="1" value="is_active" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="303" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-is_active-type" parent="auth_user" vertex="1" value="BOOL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="303" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-date_joined" parent="auth_user" vertex="1" value="date_joined" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="335" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-date_joined-type" parent="auth_user" vertex="1" value="DATETIME" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="335" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-first_name" parent="auth_user" vertex="1" value="first_name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="367" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-first_name-type" parent="auth_user" vertex="1" value="VARCHAR(150)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="367" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="10" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_groups-box" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_groups-head" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_groups-notes" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#F3F7F9;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="146" width="480" height="36" />
+        </mxCell>
+        <mxCell id="auth_user_groups-column-key" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_user_groups-column-type" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_user_groups-head-line" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_user_groups-notes-line" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="145" width="480" height="1" />
+        </mxCell>
+        <mxCell id="auth_user_groups-border" parent="auth_user_groups" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_groups-title" parent="auth_user_groups" vertex="1" value="auth_user_groups" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="214" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_groups-ru" parent="auth_user_groups" vertex="1" value="Членство в группах" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="230" y="0" width="237" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_groups-id-key" parent="auth_user_groups" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-id" parent="auth_user_groups" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-id-type" parent="auth_user_groups" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-user_id-key" parent="auth_user_groups" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-user_id" parent="auth_user_groups" vertex="1" value="user_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-user_id-type" parent="auth_user_groups" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-group_id-key" parent="auth_user_groups" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="111" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-group_id" parent="auth_user_groups" vertex="1" value="group_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-group_id-type" parent="auth_user_groups" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_groups-uniq-0" parent="auth_user_groups" vertex="1" value="UNIQUE (user_id, group_id)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="8" y="146" width="464" height="36" />
+        </mxCell>
+        <mxCell id="auth_group" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="272" width="480" height="114" />
+        </mxCell>
+        <mxCell id="auth_group-box" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="114" />
+        </mxCell>
+        <mxCell id="auth_group-head" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_group-column-key" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="70" />
+        </mxCell>
+        <mxCell id="auth_group-column-type" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="70" />
+        </mxCell>
+        <mxCell id="auth_group-head-line" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_group-border" parent="auth_group" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="114" />
+        </mxCell>
+        <mxCell id="auth_group-title" parent="auth_group" vertex="1" value="auth_group" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="137" height="44" />
+        </mxCell>
+        <mxCell id="auth_group-ru" parent="auth_group" vertex="1" value="Группы" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="153" y="0" width="314" height="44" />
+        </mxCell>
+        <mxCell id="auth_group-id-key" parent="auth_group" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_group-id" parent="auth_group" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_group-id-type" parent="auth_group" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_group-name-key" parent="auth_group" vertex="1" value="UNIQUE" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_group-name" parent="auth_group" vertex="1" value="name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_group-name-type" parent="auth_group" vertex="1" value="VARCHAR(150)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="466" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-box" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-head" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-notes" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#F3F7F9;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="146" width="480" height="36" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-column-key" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-column-type" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-head-line" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-notes-line" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="145" width="480" height="1" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-border" parent="auth_group_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-title" parent="auth_group_permissions" vertex="1" value="auth_group_permissions" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="268" height="44" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-ru" parent="auth_group_permissions" vertex="1" value="Права групп" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="284" y="0" width="183" height="44" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-id-key" parent="auth_group_permissions" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-id" parent="auth_group_permissions" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-id-type" parent="auth_group_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-group_id-key" parent="auth_group_permissions" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-group_id" parent="auth_group_permissions" vertex="1" value="group_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-group_id-type" parent="auth_group_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-permission_id-key" parent="auth_group_permissions" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="111" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-permission_id" parent="auth_group_permissions" vertex="1" value="permission_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-permission_id-type" parent="auth_group_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_group_permissions-uniq-0" parent="auth_group_permissions" vertex="1" value="UNIQUE (group_id, permission_id)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="8" y="146" width="464" height="36" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="10" y="486" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-box" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-head" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-notes" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#F3F7F9;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="146" width="480" height="36" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-column-key" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-column-type" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-head-line" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-notes-line" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="145" width="480" height="1" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-border" parent="auth_user_user_permissions" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-title" parent="auth_user_user_permissions" vertex="1" value="auth_user_user_permissions" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="311" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-ru" parent="auth_user_user_permissions" vertex="1" value="Личные права" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="327" y="0" width="140" height="44" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-id-key" parent="auth_user_user_permissions" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-id" parent="auth_user_user_permissions" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-id-type" parent="auth_user_user_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-user_id-key" parent="auth_user_user_permissions" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-user_id" parent="auth_user_user_permissions" vertex="1" value="user_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-user_id-type" parent="auth_user_user_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-permission_id-key" parent="auth_user_user_permissions" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="111" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-permission_id" parent="auth_user_user_permissions" vertex="1" value="permission_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-permission_id-type" parent="auth_user_user_permissions" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user_user_permissions-uniq-0" parent="auth_user_user_permissions" vertex="1" value="UNIQUE (user_id, permission_id)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="8" y="146" width="464" height="36" />
+        </mxCell>
+        <mxCell id="auth_permission" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="10" y="742" width="480" height="214" />
+        </mxCell>
+        <mxCell id="auth_permission-box" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="214" />
+        </mxCell>
+        <mxCell id="auth_permission-head" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="auth_permission-notes" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#F3F7F9;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="178" width="480" height="36" />
+        </mxCell>
+        <mxCell id="auth_permission-column-key" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="134" />
+        </mxCell>
+        <mxCell id="auth_permission-column-type" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="134" />
+        </mxCell>
+        <mxCell id="auth_permission-head-line" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="auth_permission-notes-line" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="177" width="480" height="1" />
+        </mxCell>
+        <mxCell id="auth_permission-border" parent="auth_permission" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="214" />
+        </mxCell>
+        <mxCell id="auth_permission-title" parent="auth_permission" vertex="1" value="auth_permission" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="197" height="44" />
+        </mxCell>
+        <mxCell id="auth_permission-ru" parent="auth_permission" vertex="1" value="Права" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="213" y="0" width="254" height="44" />
+        </mxCell>
+        <mxCell id="auth_permission-id-key" parent="auth_permission" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-id" parent="auth_permission" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-id-type" parent="auth_permission" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-content_type_id-key" parent="auth_permission" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-content_type_id" parent="auth_permission" vertex="1" value="content_type_id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-content_type_id-type" parent="auth_permission" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-codename" parent="auth_permission" vertex="1" value="codename" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-codename-type" parent="auth_permission" vertex="1" value="VARCHAR(100)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-name" parent="auth_permission" vertex="1" value="name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="143" width="194" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-name-type" parent="auth_permission" vertex="1" value="VARCHAR(255)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="143" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_permission-uniq-0" parent="auth_permission" vertex="1" value="UNIQUE (content_type_id, codename)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="8" y="178" width="464" height="36" />
+        </mxCell>
+        <mxCell id="django_content_type" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="774" width="480" height="182" />
+        </mxCell>
+        <mxCell id="django_content_type-box" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="django_content_type-head" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="django_content_type-notes" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#F3F7F9;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="146" width="480" height="36" />
+        </mxCell>
+        <mxCell id="django_content_type-column-key" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="django_content_type-column-type" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="django_content_type-head-line" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="django_content_type-notes-line" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="145" width="480" height="1" />
+        </mxCell>
+        <mxCell id="django_content_type-border" parent="django_content_type" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="182" />
+        </mxCell>
+        <mxCell id="django_content_type-title" parent="django_content_type" vertex="1" value="django_content_type" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="246" height="44" />
+        </mxCell>
+        <mxCell id="django_content_type-ru" parent="django_content_type" vertex="1" value="Модели Django" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="262" y="0" width="205" height="44" />
+        </mxCell>
+        <mxCell id="django_content_type-id-key" parent="django_content_type" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-id" parent="django_content_type" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-id-type" parent="django_content_type" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-app_label" parent="django_content_type" vertex="1" value="app_label" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-app_label-type" parent="django_content_type" vertex="1" value="VARCHAR(100)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-model" parent="django_content_type" vertex="1" value="model" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-model-type" parent="django_content_type" vertex="1" value="VARCHAR(100)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_content_type-uniq-0" parent="django_content_type" vertex="1" value="UNIQUE (app_label, model)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="8" y="146" width="464" height="36" />
+        </mxCell>
+        <mxCell id="django_migrations" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="10" y="1016" width="480" height="178" />
+        </mxCell>
+        <mxCell id="django_migrations-box" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="178" />
+        </mxCell>
+        <mxCell id="django_migrations-head" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="django_migrations-column-key" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="134" />
+        </mxCell>
+        <mxCell id="django_migrations-column-type" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="134" />
+        </mxCell>
+        <mxCell id="django_migrations-head-line" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="django_migrations-border" parent="django_migrations" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="178" />
+        </mxCell>
+        <mxCell id="django_migrations-title" parent="django_migrations" vertex="1" value="django_migrations" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="220" height="44" />
+        </mxCell>
+        <mxCell id="django_migrations-ru" parent="django_migrations" vertex="1" value="Миграции" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="236" y="0" width="231" height="44" />
+        </mxCell>
+        <mxCell id="django_migrations-id-key" parent="django_migrations" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-id" parent="django_migrations" vertex="1" value="id" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-id-type" parent="django_migrations" vertex="1" value="INTEGER" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-app" parent="django_migrations" vertex="1" value="app" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-app-type" parent="django_migrations" vertex="1" value="VARCHAR(255)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-name" parent="django_migrations" vertex="1" value="name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-name-type" parent="django_migrations" vertex="1" value="VARCHAR(255)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-applied" parent="django_migrations" vertex="1" value="applied" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="143" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_migrations-applied-type" parent="django_migrations" vertex="1" value="DATETIME" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="143" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_session" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="1016" width="480" height="146" />
+        </mxCell>
+        <mxCell id="django_session-box" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="146" />
+        </mxCell>
+        <mxCell id="django_session-head" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="django_session-column-key" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="django_session-column-type" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="102" />
+        </mxCell>
+        <mxCell id="django_session-head-line" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="django_session-border" parent="django_session" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="146" />
+        </mxCell>
+        <mxCell id="django_session-title" parent="django_session" vertex="1" value="django_session" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="186" height="44" />
+        </mxCell>
+        <mxCell id="django_session-ru" parent="django_session" vertex="1" value="Сеансы" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="202" y="0" width="265" height="44" />
+        </mxCell>
+        <mxCell id="django_session-session_key-key" parent="django_session" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="django_session-session_key" parent="django_session" vertex="1" value="session_key" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_session-session_key-type" parent="django_session" vertex="1" value="VARCHAR(40)" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_session-session_data" parent="django_session" vertex="1" value="session_data" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_session-session_data-type" parent="django_session" vertex="1" value="TEXT" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="django_session-expire_date" parent="django_session" vertex="1" value="expire_date" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="111" width="194" height="32" />
+        </mxCell>
+        <mxCell id="django_session-expire_date-type" parent="django_session" vertex="1" value="DATETIME" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="111" width="163" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="10" y="1212" width="480" height="114" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-box" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#FFFFFF;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="114" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-head" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#E5EFF3;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="44" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-column-key" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="99" y="44" width="1" height="70" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-column-type" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#CAD9E0;strokeWidth=2;">
+          <mxGeometry as="geometry" x="314" y="44" width="1" height="70" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-head-line" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=none;fillColor=#29495A;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="43" width="480" height="2" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-border" parent="sqlite_sequence" vertex="1" value="" style="rounded=0;html=0;strokeColor=#29495A;fillColor=none;strokeWidth=2;">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="114" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-title" parent="sqlite_sequence" vertex="1" value="sqlite_sequence" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="13" y="0" width="192" height="44" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-ru" parent="sqlite_sequence" vertex="1" value="Счётчики SQLite" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=right;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="208" y="0" width="259" height="44" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-name-key" parent="sqlite_sequence" vertex="1" value="NULL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="47" width="97" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-name" parent="sqlite_sequence" vertex="1" value="name" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="47" width="194" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-name-type" parent="sqlite_sequence" vertex="1" value="без типа" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="47" width="163" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-seq-key" parent="sqlite_sequence" vertex="1" value="NULL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="1" y="79" width="97" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-seq" parent="sqlite_sequence" vertex="1" value="seq" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="79" width="194" height="32" />
+        </mxCell>
+        <mxCell id="sqlite_sequence-seq-type" parent="sqlite_sequence" vertex="1" value="без типа" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#334F5F;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="315" y="79" width="163" height="32" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_groups" parent="1" source="auth_user" target="auth_user_groups" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=1.00000000;exitY=0.23631841;exitPerimeter=0;entryX=0.00000000;entryY=0.52197802;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_groups-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="489" y="68" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_groups-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="555" y="68" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_user_permissions" parent="1" source="auth_user" target="auth_user_user_permissions" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.36250000;exitY=1.00000000;exitPerimeter=0;entryX=0.36250000;entryY=0.00000000;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_user_permissions-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="184" y="415" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_user-to-auth_user_user_permissions-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="190" y="453" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_user_groups" parent="1" source="auth_group" target="auth_user_groups" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.50000000;exitY=0.00000000;exitPerimeter=0;entryX=0.50000000;entryY=1.00000000;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_user_groups-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="850" y="238" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_user_groups-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="856" y="196" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_group_permissions" parent="1" source="auth_group" target="auth_group_permissions" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.50000000;exitY=1.00000000;exitPerimeter=0;entryX=0.50000000;entryY=0.00000000;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_group_permissions-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="850" y="390" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_group-to-auth_group_permissions-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="856" y="432" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_user_user_permissions" parent="1" source="auth_permission" target="auth_user_user_permissions" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.36250000;exitY=0.00000000;exitPerimeter=0;entryX=0.36250000;entryY=1.00000000;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_user_user_permissions-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="184" y="709" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_user_user_permissions-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="190" y="671" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_group_permissions" parent="1" source="auth_permission" target="auth_group_permissions" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.79166667;exitY=0.00000000;exitPerimeter=0;entryX=0.50000000;entryY=1.00000000;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="390" y="695" />
+              <mxPoint x="850" y="695" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_group_permissions-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="390" y="709" width="48" height="30" />
+        </mxCell>
+        <mxCell id="auth_permission-to-auth_group_permissions-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="856" y="651" width="48" height="30" />
+        </mxCell>
+        <mxCell id="django_content_type-to-auth_permission" parent="1" source="django_content_type" target="auth_permission" edge="1" style="edgeStyle=none;rounded=0;html=0;startArrow=none;endArrow=none;exitX=0.00000000;exitY=0.34615385;exitPerimeter=0;entryX=1.00000000;entryY=0.44392523;entryPerimeter=0;strokeColor=#29495A;strokeWidth=3;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="django_content_type-to-auth_permission-parent" parent="1" vertex="1" value="1" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="563" y="802" width="48" height="30" />
+        </mxCell>
+        <mxCell id="django_content_type-to-auth_permission-child" parent="1" vertex="1" value="0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="495" y="802" width="48" height="30" />
+        </mxCell>
+        <mxCell id="tech-heading" parent="1" vertex="1" value="Служебные таблицы без внешних ключей" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=24;fontStyle=1;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="10" y="961" width="1080" height="49" />
+        </mxCell>
+        <mxCell id="legend" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry as="geometry" x="610" y="1176" width="480" height="150" />
+        </mxCell>
+        <mxCell id="legend-marker-0" parent="legend" vertex="1" value="PK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="0" y="0" width="99" height="30" />
+        </mxCell>
+        <mxCell id="legend-definition-0" parent="legend" vertex="1" value="Первичный ключ" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="0" width="368" height="30" />
+        </mxCell>
+        <mxCell id="legend-marker-1" parent="legend" vertex="1" value="FK" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="0" y="30" width="99" height="30" />
+        </mxCell>
+        <mxCell id="legend-definition-1" parent="legend" vertex="1" value="Внешний ключ" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="30" width="368" height="30" />
+        </mxCell>
+        <mxCell id="legend-marker-2" parent="legend" vertex="1" value="UNIQUE" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="0" y="60" width="99" height="30" />
+        </mxCell>
+        <mxCell id="legend-definition-2" parent="legend" vertex="1" value="Уникальность поля или пары" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="60" width="368" height="30" />
+        </mxCell>
+        <mxCell id="legend-marker-3" parent="legend" vertex="1" value="NULL" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="0" y="90" width="99" height="30" />
+        </mxCell>
+        <mxCell id="legend-definition-3" parent="legend" vertex="1" value="Значение может отсутствовать" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="90" width="368" height="30" />
+        </mxCell>
+        <mxCell id="legend-marker-4" parent="legend" vertex="1" value="1  /  0..*" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#154F63;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="0" y="120" width="99" height="30" />
+        </mxCell>
+        <mxCell id="legend-definition-4" parent="legend" vertex="1" value="Одна запись / любое число записей" style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=21;fontStyle=0;fontColor=#152A36;align=left;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="112" y="120" width="368" height="30" />
+        </mxCell>
+        <mxCell id="separate-files" parent="1" vertex="1" value="Между panel.sqlite3 и store.sqlite3 нет внешних ключей." style="text;html=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#152A36;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;strokeColor=none;fillColor=none;">
+          <mxGeometry as="geometry" x="10" y="1333" width="1080" height="41" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
