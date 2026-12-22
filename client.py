@@ -12,6 +12,10 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkRequ
 from server import create_server
 
 
+class NoResponse(str):
+    """Запрос мог выполниться, но подтверждения от сервера нет."""
+
+
 @contextmanager
 def local_service(path):
     buyer, staff = token_urlsafe(32), token_urlsafe(32)
@@ -66,10 +70,11 @@ class StoreClient(QObject):
             try:
                 content = json.loads(raw)
             except (ValueError, UnicodeError):
-                callback(None, "Нет ответа от магазина. Повторите попытку.")
+                callback(None, NoResponse("Нет ответа от магазина. Повторите попытку."))
                 return
             if status != 200:
-                callback(None, content.get("error", "Не удалось выполнить запрос."))
+                error = content.get("error", "Не удалось выполнить запрос.")
+                callback(None, NoResponse(error) if status >= 500 else error)
                 return
             callback(content, None)
 

@@ -140,7 +140,7 @@ def smoke(folder, home, demo):
     if ('Main.qml "QtQuick.Controls"' not in output or 'libqsvg.dylib" loaded library' not in output
             or "QQmlApplicationEngine failed" in output or "ReferenceError:" in output):
         raise RuntimeError(f"Проверьте загрузку QML и SVG в {log}")
-    database = home / "Library/Application Support/StationeryStore/store.sqlite3"
+    database = home / "Library/Application Support/StationeryStoreV5/store.sqlite3"
     if database.exists() == demo:
         raise RuntimeError("Неверное расположение БД магазина")
 

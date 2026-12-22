@@ -10,6 +10,7 @@ Item {
     property bool includePrice: false
     implicitWidth: !product.qty && !primary ? 48 : 118
     implicitHeight: 48
+    enabled: !shop?.unconfirmed
 
     StoreButton {
         anchors.fill: parent
@@ -48,6 +49,10 @@ Item {
         ShopText {
             anchors.centerIn: parent
             text: control.includePrice ? control.product.qty + " × " + control.product.price : control.product.qty
+            width: parent.width - (control.includePrice ? 66 : 78)
+            horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 10
             font.pixelSize: control.includePrice ? 13 : 15
             color: T.ink
             font.weight: Font.DemiBold

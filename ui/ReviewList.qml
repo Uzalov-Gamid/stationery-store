@@ -11,6 +11,10 @@ Column {
         ? (rows.reduce((sum, row) => sum + row.rating, 0) / rows.length).toFixed(1).replace(".", ",") : ""
     spacing: 14
 
+    function closeEditor() {
+        editor.close()
+    }
+
     ShopText {
         text: "Отзывы" + (section.rows.length ? "  ·  " + section.rows.length : "")
         font.pixelSize: 21

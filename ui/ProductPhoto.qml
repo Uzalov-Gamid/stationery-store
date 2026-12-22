@@ -6,7 +6,7 @@ Item {
     required property var product
     required property var shop
     property bool framed: false
-    readonly property string local: shop?.photos?.urls[product.sku] ?? ""
+    readonly property string local: product.custom ? "" : shop?.photos?.urls[product.sku] ?? ""
     readonly property string asset: product.illustration
         ? "../assets/paper/" + product.illustration + ".svg" : local
     Image {
@@ -21,21 +21,41 @@ Item {
         mipmap: true
         smooth: true
     }
+    Rectangle {
+        visible: !!photo.product.custom
+        anchors.fill: image
+        color: T.surface
+        radius: 2
+    }
     Column {
         visible: image.status !== Image.Ready
         anchors.centerIn: parent
-        spacing: 6
+        width: image.width - 12
+        spacing: photo.framed ? 12 : 6
         Glyph {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "box"
-            tint: T.muted
+            width: photo.product.custom ? (photo.framed ? 56 : photo.width > 116 ? 36 : 24) : 22
+            height: width
+            tint: photo.product.custom ? T.ink : T.muted
         }
         ShopText {
-            visible: photo.width > 116
-            anchors.horizontalCenter: parent.horizontalCenter
+            visible: photo.width > 116 && (!photo.product.custom || !!photo.product.brand)
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             text: photo.product.category
             color: T.muted
-            font.pixelSize: 12
+            font.pixelSize: photo.framed ? 15 : 12
+        }
+        ShopText {
+            visible: !!photo.product.custom && photo.width > 116
+            objectName: "placeholder-sku-" + photo.product.id
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: photo.product.sku
+            color: T.muted
+            font.letterSpacing: 0.8
+            font.pixelSize: photo.framed ? 13 : 11
         }
     }
 }

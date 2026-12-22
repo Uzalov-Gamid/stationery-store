@@ -8,7 +8,8 @@ Column {
     required property var shop
     required property var profile
     required property bool savedOnly
-    property int category: 0
+    property string selectedCategory: ""
+    readonly property int category: categories.indexOf(selectedCategory)
     property bool searchOpen: false
     property bool listMode: false
     property int sortMode: 0
@@ -16,7 +17,11 @@ Column {
     signal openProduct(int productId)
     signal browse()
     signal resetScroll()
-    readonly property var categories: ["Все", "Бумага", "Письмо", "Офис", "Хранение"]
+    readonly property var categories: [""].concat(shop?.categories ?? [])
+    onCategoriesChanged: {
+        if (!categories.includes(selectedCategory)) selectedCategory = ""
+    }
+    onSelectedCategoryChanged: if (!selectedCategory) filters.contentX = 0
     readonly property var sorts: ["По умолчанию", "Сначала дешевле", "Сначала дороже", "По названию"]
     readonly property var products: shop?.inventory ?? []
     readonly property var favorites: profile?.favorites ?? []
@@ -26,7 +31,7 @@ Column {
             if (savedOnly) return favorites.includes(p.id)
             if (feature && (feature.sku === "feature-sale" ? !p.oldPrice : !feature.skus.includes(p.sku)))
                 return false
-            if (category && categories[category] !== p.category) return false
+            if (selectedCategory && selectedCategory !== p.category) return false
             return !query || normalize([p.name, p.sku, p.brand, p.category, p.description].join(" ")).includes(query)
         })
         if (sortMode === 1) rows.sort((a,b) => a.price_kopecks - b.price_kopecks)
@@ -55,14 +60,14 @@ Column {
         feature = value
         searchOpen = false
         search.clear()
-        category = 0
+        selectedCategory = ""
         sortMode = 0
         resetScroll()
     }
     function reset() {
         feature = null
         search.clear()
-        category = 0
+        selectedCategory = ""
         if (savedOnly) browse()
     }
     function withQuantity(product) {
@@ -135,48 +140,79 @@ Column {
         width: parent.width
         height: 45
         Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: T.line }
-        RowLayout {
+        Flickable {
+            id: filters
+            objectName: "category-strip"
             anchors.fill: parent
-            spacing: 0
-            Repeater {
-                model: catalog.categories
-                Button {
-                    id: filter
-                    required property int index
-                    required property string modelData
-                    readonly property bool chosen: catalog.category === index
-                    objectName: "filter-" + index
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.minimumWidth: 40
-                    padding: 0
-                    Accessible.name: modelData
-                    Accessible.selected: chosen
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    background: Rectangle {
-                        color: "transparent"
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            visible: filter.chosen
-                            width: parent.width
-                            height: 2
-                            color: T.ink
+            anchors.rightMargin: nextCategories.visible ? nextCategories.width : 0
+            clip: true
+            contentWidth: tabs.width
+            contentHeight: height
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.HorizontalFlick
+            RowLayout {
+                id: tabs
+                width: Math.max(filters.width, implicitWidth)
+                height: filters.height
+                spacing: 0
+                Repeater {
+                    model: catalog.categories
+                    Button {
+                        id: filter
+                        required property int index
+                        required property string modelData
+                        readonly property bool chosen: catalog.category === index
+                        readonly property string title: index ? modelData : "Все"
+                        objectName: "filter-" + index
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.minimumWidth: 40
+                        Layout.maximumWidth: catalog.width * 0.75
+                        padding: catalog.categories.length > 5 ? 10 : 0
+                        Accessible.name: title
+                        Accessible.selected: chosen
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        background: Rectangle {
+                            color: "transparent"
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                visible: filter.chosen
+                                width: parent.width
+                                height: 2
+                                color: T.ink
+                            }
                         }
-                    }
-                    contentItem: ShopText {
-                        text: filter.modelData
-                        font.pixelSize: catalog.width < 330 ? 13 : 14
-                        font.weight: filter.chosen ? Font.DemiBold : Font.Normal
-                        color: filter.chosen ? T.ink : T.muted
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    onClicked: {
-                        search.focus = false
-                        catalog.category = index
-                        catalog.resetScroll()
+                        contentItem: ShopText {
+                            text: filter.title
+                            font.pixelSize: catalog.width < 330 ? 13 : 14
+                            font.weight: filter.chosen ? Font.DemiBold : Font.Normal
+                            color: filter.chosen ? T.ink : T.muted
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                        onClicked: {
+                            search.focus = false
+                            catalog.selectedCategory = modelData
+                            if (x + width > filters.contentX + filters.width)
+                                filters.contentX = x + width - filters.width
+                            else if (x < filters.contentX) filters.contentX = x
+                            catalog.resetScroll()
+                        }
                     }
                 }
             }
+        }
+        StoreButton {
+            id: nextCategories
+            objectName: "more-categories"
+            visible: tabs.implicitWidth > parent.width
+            anchors.right: parent.right
+            width: 34
+            height: parent.height
+            size: 17
+            symbol: filters.atXEnd ? "back" : "next"
+            Accessible.name: filters.atXEnd ? "К началу категорий" : "Другие категории"
+            onClicked: filters.contentX = filters.atXEnd ? 0
+                : Math.min(filters.contentX + filters.width * 0.8, filters.contentWidth - filters.width)
         }
     }
     Item {
@@ -274,7 +310,8 @@ Column {
                 ShopText {
                     x: card.textLeft
                     y: card.textTop
-                    text: card.item.brand.toUpperCase()
+                    width: card.width - x - (card.row ? 36 : card.inset)
+                    text: (card.item.brand || card.item.category).toUpperCase()
                     color: T.muted
                     font.pixelSize: 11
                     font.letterSpacing: 1.15
@@ -340,9 +377,12 @@ Column {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 3
                     height: 48
+                    width: card.width - x - (card.item.qty ? 116 : 48)
                     text: card.item.price
                     visible: (card.item.stock || card.row) && (!card.item.qty || card.row)
                     font.pixelSize: 16
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 10
                     font.weight: Font.DemiBold
                 }
                 ShopText {

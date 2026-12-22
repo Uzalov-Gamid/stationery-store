@@ -16,10 +16,11 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from client import StoreClient, local_service
+from client import NoResponse, StoreClient, local_service
 from photos import PhotoCache
 from reviews import MyReviews, Reviews
 from session import Session
+from storage import data_folder
 
 ROOT = Path(__file__).parent
 
@@ -81,28 +82,33 @@ class Shop(QObject):
             self._features = read("features.json")
             self._details = read("details.json")
             self._gallery = read("gallery.json")
-            self._illustrations = {p["sku"]: p["id"] for p in products if not p["image"]}
+            self._illustrations = {p["sku"]: 0 if p["image"] else p["id"] for p in products}
             if cache_dir is not None:
                 self._photos = PhotoCache(cache_dir, self)
                 self._photos.prepare(self._features + products)
         self._carts = {}
         self._owner = None
         self.cart = {}
+        self._cart_prices = {}
+        self._unconfirmed = {}
         self.catalog = {}
         self.request_id = uuid4().hex
         self._orders = []
         self._busy = False
         self.page = 3 if not self.buyer else 6
         self._version = 0
+        self._refreshing = None
         self._closed = False
         self.poll = QTimer(self)
         self.poll.setInterval(3000)
-        self.poll.timeout.connect(self.refresh)
+        self.poll.timeout.connect(self._poll)
 
     def _restore_cart(self):
         # Корзина живёт до закрытия приложения и принадлежит одному профилю.
         self._owner = self.profile
-        self.cart, self.request_id = self._carts.pop(self._owner, ({}, uuid4().hex))
+        self.cart, self._cart_prices, self.request_id, self._unconfirmed = self._carts.pop(
+            self._owner, ({}, {}, uuid4().hex, {})
+        )
         self.changed.emit()
 
     def _reset(self):
@@ -111,9 +117,11 @@ class Shop(QObject):
         self._reviews.clear()
         self._my_reviews.clear()
         if self.cart:
-            self._carts[self._owner] = self.cart, self.request_id
+            self._carts[self._owner] = self.cart, self._cart_prices, self.request_id, self._unconfirmed
         self._owner = None
         self.cart = {}
+        self._cart_prices = {}
+        self._unconfirmed = {}
         self.request_id = uuid4().hex
         self._orders = []
         self.page = 6
@@ -189,26 +197,35 @@ class Shop(QObject):
         if self._closed or page not in ((3,) if self.staff else (0, 1, 2, 4, 5, 6, 7)):
             return
         self.page = page
-        if page in (2, 3):
+        if page == 7 and self._session.authenticated:
+            self._my_reviews.refresh()
+        if page != 5:
             self.poll.start()
         else:
             self.poll.stop()
         self.refresh()
 
+    def _poll(self):
+        # Медленный ответ должен успеть вернуться до следующего опроса.
+        if self._refreshing != self._version:
+            self.refresh()
+
     @Slot()
     def refresh(self):
         self._version += 1
-        if self._closed or self.page == 5 or (self.buyer and not self._session.authenticated):
+        if self._closed or self.page == 5:
             return
-        if self.page == 7:
-            self._my_reviews.refresh()
+        if self.buyer and (self.busy or not self._session.authenticated):
+            return
         version = self._version
+        self._refreshing = version
         client = self.staff if self.page == 3 else self.buyer
 
         def received(rows, error):
             # Не заменять текущую страницу запоздавшим ответом.
             if version != self._version:
                 return
+            self._refreshing = None
             if error:
                 self.message.emit(error)
             elif self.page in (2, 3):
@@ -218,10 +235,15 @@ class Shop(QObject):
                     self.ordersChanged.emit()
             else:
                 catalog = {p["id"]: p for p in rows}
-                if catalog != self.catalog:
-                    self.catalog = catalog
+                updated = catalog != self.catalog
+                self.catalog = catalog
+                notice = self._reconcile_cart()
+                if updated:
                     self.inventoryChanged.emit()
+                if updated or notice:
                     self.changed.emit()
+                if notice:
+                    self.message.emit(notice)
 
         client.request("/orders" if self.page in (2, 3) else "/products", received)
 
@@ -229,19 +251,26 @@ class Shop(QObject):
     def orders(self):
         return self._orders
 
+    @Property("QVariantList", notify=inventoryChanged)
+    def categories(self):
+        usual = ["Бумага", "Письмо", "Офис", "Хранение"]
+        names = {p["category"] for p in self.catalog.values() if p["category"]}
+        return [c for c in usual if c in names] + sorted(names.difference(usual), key=str.casefold)
+
     def _product(self, p):
         sku = p["sku"]
         return {**p, "price": rubles(p["price_kopecks"]),
                 "oldPrice": rubles(p["regular_kopecks"]) if "regular_kopecks" in p else "",
                 "facts": self._details.get(sku, []),
                 "angles": [f"{sku}-{i}" for i in range(len(self._gallery.get(sku, [])))],
+                "custom": sku not in self._illustrations,
                 "illustration": self._illustrations.get(sku, 0)}
 
     @Property("QVariantList", notify=inventoryChanged)
     def inventory(self):
         # Изменение количества не пересоздаёт карточки и не сбрасывает прокрутку.
         return sorted((self._product(p) for p in self.catalog.values()),
-                      key=lambda item: bool(item["illustration"]))
+                      key=lambda item: (not item["custom"], bool(item["illustration"])))
 
     @Property("QVariantMap", notify=changed)
     def quantities(self):
@@ -252,8 +281,12 @@ class Shop(QObject):
         return [
             {**self._product(p), "qty": self.cart.get(pid, 0),
              "subtotal": rubles(p["price_kopecks"] * self.cart.get(pid, 0))}
-            for pid, p in self.catalog.items()
+            for pid, p in (self._unconfirmed or self.catalog).items()
         ]
+
+    @Property(bool, notify=changed)
+    def unconfirmed(self):
+        return bool(self._unconfirmed)
 
     @Property(int, notify=changed)
     def count(self):
@@ -261,13 +294,49 @@ class Shop(QObject):
 
     @Property(str, notify=changed)
     def total(self):
-        return rubles(sum(self.catalog[i]["price_kopecks"] * n
-                          for i, n in self.cart.items() if i in self.catalog))
+        return rubles(sum(self._cart_prices[pid] * n for pid, n in self.cart.items()))
+
+    def _new_request(self):
+        self.request_id = uuid4().hex
+        self._cart_prices = {pid: self.catalog[pid]["price_kopecks"] for pid in self.cart}
+
+    def _reconcile_cart(self):
+        if self.unconfirmed:
+            return ""
+        # Корзину могли восстановить после работы под другим профилем.
+        # Сравниваем с ценами покупателя даже при неизменном каталоге.
+        removed = reduced = repriced = False
+        for pid, quantity in list(self.cart.items()):
+            product = self.catalog.get(pid)
+            if not product or not product["stock"]:
+                del self.cart[pid]
+                removed = True
+                continue
+            if quantity > product["stock"]:
+                self.cart[pid] = product["stock"]
+                reduced = True
+            if self._cart_prices.get(pid) != product["price_kopecks"]:
+                repriced = True
+        changes = []
+        if removed:
+            changes.append("Недоступные товары убраны из корзины.")
+        if reduced:
+            changes.append("Количество уменьшено до остатка.")
+        if repriced:
+            changes.append("Цены в корзине изменились.")
+        if changes:
+            self._new_request()
+        return " ".join(changes)
 
     @Slot(int, int)
     def change(self, product_id, delta):
-        if (self.busy or not self.buyer or not self._session.authenticated
+        if (self.busy or self.unconfirmed or not self.buyer or not self._session.authenticated
                 or product_id not in self.catalog or delta not in (-1, 1)):
+            return
+        notice = self._reconcile_cart()
+        if notice:
+            self.changed.emit()
+            self.message.emit(notice)
             return
         quantity = self.cart.get(product_id, 0) + delta
         if delta > 0 and quantity > self.catalog[product_id]["stock"]:
@@ -277,35 +346,49 @@ class Shop(QObject):
             self.cart[product_id] = quantity
         else:
             self.cart.pop(product_id, None)
-        self.request_id = uuid4().hex
+        self._new_request()
         self.changed.emit()
 
     @Slot()
     def checkout(self):
         if self.busy or not self.buyer or not self._session.authenticated or not self.cart:
             return
-        if self.cart.keys() - self.catalog.keys():
-            self.message.emit("Товар снят с продажи. Обновите корзину.")
+        notice = self._reconcile_cart()
+        if notice:
+            self.changed.emit()
+            self.message.emit(notice)
             return
         body = {"request_id": self.request_id, "items": [
             {"product_id": pid, "quantity": qty,
-             "unit_price_kopecks": self.catalog[pid]["price_kopecks"]}
+             "unit_price_kopecks": self._cart_prices[pid]}
             for pid, qty in self.cart.items()
         ]}
 
         def submitted(order, error):
             self._set_busy(False)
+            if isinstance(error, NoResponse):
+                # Остаток мог уменьшиться именно из-за этого заказа. До повтора
+                # с тем же ключом сохраняем исходный состав и показанные цены.
+                if not self.unconfirmed:
+                    self._unconfirmed = {pid: self.catalog[pid] for pid in self.cart}
+                    self.changed.emit()
+                self.message.emit("Нет подтверждения. Повторите отправку в корзине.")
+                return
+            self._unconfirmed = {}
             if error:
+                self.changed.emit()
                 self.refresh()
                 self.message.emit(error)
                 return
             self.cart.clear()
-            self.request_id = uuid4().hex
+            self._new_request()
             self.changed.emit()
             self.purchased.emit()
             self.orderUpdated.emit()
             self.message.emit(f"Заказ № {order['id']:03} оформлен")
 
+        # Ответ на более ранний опрос не должен менять уже отправленную корзину.
+        self._version += 1
         self._set_busy(True)
         self.buyer.request("/orders", submitted, body)
 
@@ -376,16 +459,21 @@ def main():
     parser = argparse.ArgumentParser(description="Магазин канцтоваров «Лист»")
     parser.add_argument("--demo", action="store_true", help="временная база для показа")
     parser.add_argument("--pair", action="store_true", help="два окна с разными ролями")
+    parser.add_argument("--data-dir", type=Path, metavar="PATH",
+                        help="существующая папка для store.sqlite3, сохраняется после выхода")
     args = parser.parse_args()
+    if args.data_dir is not None and not args.data_dir.is_dir():
+        parser.error("--data-dir должен указывать на существующую папку")
     app = QGuiApplication(sys.argv[:1])
     app.setApplicationName("StationeryStore")
     QQuickStyle.setStyle("Basic")
     with ExitStack() as stack:
-        if args.demo:
+        if args.data_dir is not None:
+            folder = args.data_dir
+        elif args.demo:
             folder = Path(stack.enter_context(TemporaryDirectory(prefix="stationery-")))
         else:
-            folder = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
-            folder.mkdir(parents=True, exist_ok=True)
+            folder = data_folder()
         service = stack.enter_context(local_service(folder / "store.sqlite3"))
         profile = None if args.demo else folder / "customer.json"
         cache_dir = Path(QStandardPaths.writableLocation(QStandardPaths.CacheLocation)) / "catalog"

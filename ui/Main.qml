@@ -258,19 +258,28 @@ ApplicationWindow {
             Rectangle { width: parent.width; height: 1; color: T.line }
             Column {
                 x: screen.gutter
+                width: parent.width - 2 * x - checkout.width - 8
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 ShopText { text: "Итого"; font.pixelSize: 13; color: T.muted }
-                ShopText { text: win.shop?.total ?? ""; font.pixelSize: 21; font.weight: Font.DemiBold }
+                ShopText {
+                    width: parent.width
+                    text: win.shop?.total ?? ""
+                    font.pixelSize: 21
+                    font.weight: Font.DemiBold
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 11
+                }
             }
             StoreButton {
+                id: checkout
                 objectName: "checkout"
                 anchors.right: parent.right
                 anchors.rightMargin: screen.gutter
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.round(parent.width * 0.53)
                 height: 52
-                text: win.shop?.busy ? "Оформляем…" : "Оформить заказ"
+                text: win.shop?.busy ? "Оформляем…" : win.shop?.unconfirmed ? "Повторить отправку" : "Оформить заказ"
                 fill: T.ink
                 tint: T.paper
                 enabled: !win.shop?.busy
@@ -307,6 +316,8 @@ ApplicationWindow {
     }
 
     Rectangle {
+        parent: Overlay.overlay
+        z: 100
         visible: timer.running
         color: T.ink
         radius: 2
@@ -317,6 +328,7 @@ ApplicationWindow {
         height: tip.height + 24
         ShopText {
             id: tip
+            objectName: "tip"
             anchors.centerIn: parent
             width: parent.width - 32
             color: T.paper

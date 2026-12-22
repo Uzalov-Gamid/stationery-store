@@ -78,6 +78,7 @@ Column {
                     color: T.muted
                 }
                 QuantityControl {
+                    id: quantity
                     y: 66
                     product: row.modelData
                     shop: cart.shop
@@ -86,6 +87,11 @@ Column {
                     y: 66
                     height: 48
                     anchors.right: parent.right
+                    anchors.left: quantity.right
+                    anchors.leftMargin: 5
+                    horizontalAlignment: Text.AlignRight
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 10
                     text: row.modelData.subtotal
                     font.pixelSize: 16
                     font.weight: Font.DemiBold

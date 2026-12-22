@@ -34,10 +34,18 @@ Popup {
 
     function show(id) {
         productId = id
+        if (!product) return
         shop.openProduct(id)
         gallery.reset()
         scroll.contentY = 0
         open()
+    }
+    onProductChanged: {
+        if (visible && productId && !product) {
+            reviews.closeEditor()
+            close()
+            shop?.message("Товар снят с продажи")
+        }
     }
     onClosed: {
         afterSave.stop()
@@ -128,7 +136,9 @@ Popup {
                     width: parent.width - x * 2
                     spacing: 12
                     ShopText {
-                        text: detail.item.brand.toUpperCase() + "     /     " + detail.item.category.toUpperCase()
+                        width: parent.width
+                        text: [detail.item.brand, detail.item.category].filter(Boolean).join("     /     ").toUpperCase()
+                        wrapMode: Text.Wrap
                         color: T.muted
                         font.letterSpacing: 1.3
                         font.weight: Font.Medium
@@ -197,12 +207,14 @@ Popup {
                     }
                     Rectangle { width: parent.width; height: 1; color: T.line }
                     ShopText {
+                        visible: !!detail.item.description
                         topPadding: 6
                         text: "Описание"
                         font.weight: Font.DemiBold
                         font.pixelSize: 18
                     }
                     ShopText {
+                        visible: !!detail.item.description
                         width: parent.width
                         text: detail.item.description ?? ""
                         wrapMode: Text.Wrap
