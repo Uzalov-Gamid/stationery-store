@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Товары{% endblock %} · Лист</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/"><img src="/mark.svg" alt="" width="40" height="40">Лист</a>
+  <span class="division">Управление магазином</span>
+  {% if demo %}<span class="tag">Демо</span>{% endif %}
+  {% if user.is_staff %}
+    <form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <span>{{ user.username }}</span><button class="link">Выйти</button>
+    </form>
+  {% endif %}
+</nav></header>
+<main>
+{% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

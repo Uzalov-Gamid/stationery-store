@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Карточка товара{% else %}Новый товар{% endif %}{% endblock %}
+{% block content %}
+<section class="editor">
+  <a href="/" class="back">← Товары</a>
+  <h1>{% if product %}Карточка товара{% else %}Новый товар{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}{{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+    {% if conflict %}<p><a href="{% url 'edit' product.id %}">Загрузить актуальные данные</a></p>{% endif %}
+    <div class="fields">
+    {% for field in form.visible_fields %}
+      <label class="field-{{ field.name }}">{{ field.label }}{{ field }}{{ field.errors }}
+      {% if field.name == 'price' and sale %}<small>На витрине действует скидка 20%.</small>{% endif %}
+      </label>
+    {% endfor %}
+    </div>
+    <datalist id="categories">{% for c in categories %}<option value="{{ c }}"></option>{% endfor %}</datalist>
+    <div class="actions">
+      <button class="primary" {% if conflict %}disabled{% endif %}>{% if product %}Сохранить{% else %}Добавить в каталог{% endif %}</button>
+      <a class="button" href="/">Отмена</a>
+    </div>
+  </form>
+  {% if product and not conflict %}
+    <form class="remove" method="post" action="{% url 'archive' product.id %}">{% csrf_token %}
+      <input type="hidden" name="revision" value="{{ product.revision }}">
+      <p>Товар исчезнет с витрины. Его можно вернуть из архива.</p>
+      <button class="danger">Удалить из каталога</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

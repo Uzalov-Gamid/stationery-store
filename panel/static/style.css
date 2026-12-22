@@ -1,0 +1,126 @@
+:root {
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: #101113;
+    --line: #e4e5e7;
+    --muted: #65686e;
+    --surface: #f5f5f6;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+header { border-bottom: 1px solid var(--line) }
+main, nav { width: min(1120px, 92%); margin: auto }
+main { padding: 46px 0 70px }
+nav, .brand, .actions, .logout, .headline, .tabs, .filter, .remove { display: flex; align-items: center; gap: 12px }
+nav { height: 74px; gap: 21px }
+.brand { font-size: 24px; font-weight: 720; letter-spacing: -.9px; gap: 6px }
+.division { padding-left: 20px; border-left: 1px solid var(--line); color: var(--muted) }
+.tag, .stock { padding: 4px 10px; background: var(--surface); border-radius: 6px; font-size: 13px; font-weight: 550 }
+.logout { margin-left: auto; gap: 18px; color: var(--muted) }
+a, button { color: inherit; text-decoration: none; cursor: pointer }
+a:not(.button):hover, .link:hover { text-decoration: underline }
+a:focus-visible, button:focus-visible, select:focus, input:focus, textarea:focus { outline: 2px solid #347865; outline-offset: 2px }
+main a:not(.button, .tabs a), .link { text-underline-offset: 3px }
+button, .button, input, select, textarea {
+    font: inherit;
+    border-radius: 10px;
+    background: white;
+    color: inherit;
+    border: 1px solid #d6d7da;
+    padding: 10px 15px;
+    min-width: 0;
+}
+button, .button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; font-weight: 550; white-space: nowrap }
+button:hover, .button:hover { background: var(--surface); border-color: #b7b9bc }
+.link { padding: 0; border: 0; background: none; color: #303238 }
+.primary { color: white; border-color: #101113; background: #101113 }
+.primary:hover { background: #303238; border-color: #303238 }
+button:disabled { opacity: .5; cursor: default }
+.plus { font-size: 23px; font-weight: 400; line-height: .8 }
+.compact { font-size: 13px; border-radius: 8px; padding: 7px 11px }
+.headline, .remove { justify-content: space-between; flex-wrap: wrap }
+h1 { font-size: clamp(29px, 3.6vw, 40px); line-height: 1.16; letter-spacing: -.04em }
+h2 { font-size: 21px; margin-bottom: 12px }
+p, small { color: var(--muted); overflow-wrap: anywhere }
+small { display: block; font-size: 13px; margin-top: 3px; font-weight: 400 }
+.tabs { gap: 30px; border-bottom: 1px solid var(--line); margin: 24px 0; overflow-x: auto }
+.tabs a { padding: 13px 0; white-space: nowrap; color: var(--muted); border-bottom: 2px solid transparent }
+.tabs span { font-size: 13px; background: var(--surface); padding: 3px 7px; border-radius: 7px; margin-left: 3px }
+.tabs [aria-current] { border-color: #101113; color: #101113; font-weight: 600 }
+.tabs [aria-current] span { background: #e9ebed }
+.filter { margin-bottom: 24px }
+.filter input { flex: 1 }
+select { width: 220px }
+.listing { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.row { display: grid; align-items: center; grid-template-columns: minmax(0, 3fr) minmax(0, 1.25fr) 1fr .8fr 104px; gap: 15px; padding: 17px 22px }
+.row > :last-child { justify-self: end }
+.row + .row { border-top: 1px solid var(--line) }
+.heading { background: var(--surface); color: var(--muted); font-size: 13px; padding-block: 12px }
+.identity, .category, .notice { overflow-wrap: anywhere }
+.identity a, .identity b { font-weight: 600 }
+.price, .stock, table { font-variant-numeric: tabular-nums }
+.price, .stock { white-space: nowrap }
+.stock { justify-self: start; color: #216346; background: #e9f4ed }
+.low { color: #815006; background: #fff3da }
+.out { background: #ffedec; color: #9c2c26 }
+.empty { padding: 55px 16px; text-align: center }
+.empty a, p a { text-decoration: underline }
+.editor { max-width: 740px; margin: auto }
+.editor h1 { margin: 18px 0 28px }
+.back { color: var(--muted) }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+label { display: block; font-size: 14px; font-weight: 550; min-width: 0 }
+label :is(input,textarea) { width: 100%; margin-top: 7px; font-weight: 400; font-size: 16px; resize: vertical }
+input:disabled { color: var(--muted); background: var(--surface) }
+.field-description { grid-column: 1 / -1 }
+.editor .actions { margin-top: 22px }
+.remove { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 34px; font-size: 14px }
+.danger, .errorlist, .error { color: #a72727; list-style: none }
+.danger { border-color: #e8c1be }
+.errorlist { margin: 8px 0; padding: 0 }
+.notice { padding: 14px 18px; border-radius: 10px; background: #fff0ef; margin-bottom: 22px }
+.success { background: #ebf5ee; color: #205338 }
+.login { max-width: 410px; margin: 8vh auto }
+.login h1, .report h1 { margin-bottom: 12px }
+.login p { margin-bottom: 28px }
+.login label { margin: 16px 0 }
+.login button { width: 100%; margin-top: 10px }
+.report { margin-top: 30px }
+.scroll { overflow-x: auto }
+table { margin: 20px 0; width: 100%; border-collapse: collapse }
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+th:nth-child(n+3), td:nth-child(n+3), .total td:nth-child(2) { white-space: nowrap; text-align: right }
+.total { font-weight: bold }
+@media (max-width: 780px) {
+    main { padding: 27px 0 }
+    nav { height: 62px; gap: 10px }
+    .division, .logout span, .heading { display: none }
+    .tabs { gap: 20px; margin: 12px 0 18px }
+    .filter { display: grid; grid-template-columns: 1fr auto; margin-bottom: 12px; gap: 9px }
+    .filter input { grid-column: 1/-1 }
+    select { width: 100% }
+    .row.item { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 15px }
+    .category { font-size: 13px; color: var(--muted); grid-row: 2; grid-column: 1/-1 }
+    .price { grid-row: 3; grid-column: 1; font-weight: 600 }
+    .price small { display: inline; margin-left: 6px }
+    .stock { justify-self: end; grid-area: 1/2; align-self: start }
+    .fields { grid-template-columns: minmax(0,1fr); gap: 14px }
+    .actions { gap: 8px }
+    button, .button { font-size: 14px; padding: 11px 12px }
+    .report table { min-width: 620px }
+}
+@media (max-width: 490px) {
+    .headline { gap: 18px }
+    .actions { width: 100% }
+    .actions > * { flex: 1; padding-inline: 5px }
+}
+@page { size: A4; margin: 20mm 15mm 20mm 30mm }
+@media print {
+    header, .screen, .notice { display: none }
+    main, .report { padding: 0; margin: 0; width: 100% }
+    .scroll { overflow: visible }
+    body, p { font: 12pt "Times New Roman", serif; color: black }
+    h1 { font-size: 17pt; letter-spacing: 0 }
+    tr { break-inside: avoid }
+    th, td { padding: 5pt; border: 1px solid #474747 }
+    .report table { min-width: 0 }
+}

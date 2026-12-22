@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="headline">
+  <h1>Товары</h1>
+  <div class="actions">
+    <a class="button" href="{% url 'report' %}{% querystring %}" id="report">Ведомость</a>
+    <a class="button primary" href="{% url 'add' %}"><span class="plus">+</span> Добавить товар</a>
+  </div>
+</div>
+<div class="tabs">
+  {% for key, name, count in tabs %}
+    <a href="{% querystring tab=key %}" {% if key == tab %}aria-current="page"{% endif %}>{{ name }} <span>{{ count }}</span></a>
+  {% endfor %}
+</div>
+<form class="filter" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Название, артикул или бренд" maxlength="160" aria-label="Поиск">
+  <select name="category" aria-label="Категория"><option value="">Все категории</option>
+    {% for c in categories %}<option{% if category == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button>Найти</button>
+  {% if query or category %}<a class="link" href="?tab={{ tab }}">Сбросить</a>{% endif %}
+</form>
+{% if tab == 'archive' %}<p>Эти товары скрыты от покупателей. Прошлые заказы сохранены.</p>{% endif %}
+{% if tab == 'low' %}<p>Осталось от одной до пяти штук.</p>{% endif %}
+<div class="listing">
+  <div class="row heading"><div>Товар и артикул</div><div>Категория</div><div>Цена</div><div>Остаток</div><div></div></div>
+  {% for row in rows %}
+    <div class="row item">
+      <div class="identity">
+        {% if row.archived %}<b>{{ row.name }}</b>{% else %}<a href="{% url 'edit' row.id %}">{{ row.name }}</a>{% endif %}
+        <small>{{ row.sku }}{% if row.brand %} · {{ row.brand }}{% endif %}</small>
+      </div>
+      <div class="category">{{ row.category }}</div>
+      <div class="price">{{ row.price }} ₽{% if row.regular != row.price %}<small><s>{{ row.regular }} ₽</s></small>{% endif %}</div>
+      <div class="stock {% if row.stock == 0 %}out{% elif row.stock <= 5 %}low{% endif %}">{{ row.stock }} шт.</div>
+      {% if row.archived %}
+        <form action="{% url 'restore' row.id %}" method="post">{% csrf_token %}
+          <input type="hidden" name="revision" value="{{ row.revision }}"><button class="compact">Вернуть</button>
+        </form>
+      {% else %}
+        <a class="button compact" href="{% url 'edit' row.id %}" aria-label="Изменить {{ row.name }}">Изменить</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="empty"><h2>Здесь пока нет товаров</h2><a href="/">Показать весь каталог</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

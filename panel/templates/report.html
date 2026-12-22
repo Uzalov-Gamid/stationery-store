@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Ведомость остатков{% endblock %}
+{% block content %}
+<div class="headline screen"><a href="/{% querystring %}">← Товары</a><button onclick="window.print()">Печать или PDF</button></div>
+<section class="report">
+  <h1>Ведомость остатков</h1>
+  <p>Магазин «Лист» · {{ now|date:"d.m.Y, H:i" }} МСК · {{ label }}{% if category %} · {{ category }}{% endif %}{% if query %} · Поиск «{{ query }}»{% endif %}</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Артикул</th><th>Товар</th><th>Цена, ₽</th><th>Шт.</th><th>Сумма, ₽</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.price }}</td><td>{{ r.stock }}</td><td>{{ r.subtotal }}</td></tr>
+    {% empty %}<tr><td colspan="5">Нет товаров по выбранным условиям.</td></tr>{% endfor %}
+    <tr class="total"><td colspan="3">Итого по выборке ({{ rows|length }} поз.)</td><td>{{ units }}</td><td>{{ total }}</td></tr>
+    </tbody>
+  </table></div>
+  <p>Стоимость рассчитана по ценам продажи с учётом скидок.{% if tab == 'archive' %} Архивные позиции не продаются.{% endif %}</p>
+</section>
+{% endblock %}
