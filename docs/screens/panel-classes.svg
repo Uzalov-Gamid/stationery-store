@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1490" viewBox="0 0 2048 1490">
-<title>Классы и зависимости веб-панели</title><desc>Формы сотрудника и товара наследуют формы Django. LoginView использует StaffLogin. Модуль представлений использует ProductForm и функции управления товарами.</desc>
+<title>Классы и зависимости веб-панели</title><desc>Вход в веб-панель через LoginView и StaffLogin. Модуль panel.views обращается к ProductForm, к функциям каталога в inventory и к функциям просмотра и сборки заказов в store.</desc>
 <rect width="2048" height="1490" fill="white"/>
 <g id="dependencies">
 <line x1="912.00" x2="1100.00" y1="181.00" y2="181.00" stroke="#375973" stroke-width="4"/>
@@ -8,15 +8,18 @@
 <polygon points="467.00,352.00 446.00,388.00 488.00,388.00" fill="#ffffff" stroke="#375973" stroke-width="4" stroke-linejoin="round"/>
 <line x1="1581.00" x2="1581.00" y1="500.00" y2="388.00" stroke="#375973" stroke-width="4"/>
 <polygon points="1581.00,352.00 1560.00,388.00 1602.00,388.00" fill="#ffffff" stroke="#375973" stroke-width="4" stroke-linejoin="round"/>
-<line x1="347.00" x2="347.00" y1="982.00" y2="844.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="332.00" x2="347.00" y1="871.00" y2="844.00" stroke="#375973" stroke-width="4"/>
-<line x1="362.00" x2="347.00" y1="871.00" y2="844.00" stroke="#375973" stroke-width="4"/>
-<line x1="1701.00" x2="1701.00" y1="982.00" y2="844.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1686.00" x2="1701.00" y1="871.00" y2="844.00" stroke="#375973" stroke-width="4"/>
-<line x1="1716.00" x2="1701.00" y1="871.00" y2="844.00" stroke="#375973" stroke-width="4"/>
-<line x1="1430.00" x2="1332.00" y1="1164.00" y2="1164.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1359.00" x2="1332.00" y1="1179.00" y2="1164.00" stroke="#375973" stroke-width="4"/>
-<line x1="1359.00" x2="1332.00" y1="1149.00" y2="1164.00" stroke="#375973" stroke-width="4"/>
+<line x1="242.00" x2="242.00" y1="982.00" y2="844.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="255.00" x2="242.00" y1="868.00" y2="844.00" stroke="#375973" stroke-width="4"/>
+<line x1="229.00" x2="242.00" y1="868.00" y2="844.00" stroke="#375973" stroke-width="4"/>
+<line x1="1341.00" x2="1341.00" y1="982.00" y2="844.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1354.00" x2="1341.00" y1="868.00" y2="844.00" stroke="#375973" stroke-width="4"/>
+<line x1="1328.00" x2="1341.00" y1="868.00" y2="844.00" stroke="#375973" stroke-width="4"/>
+<line x1="1106.00" x2="1004.00" y1="1165.00" y2="1165.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1028.00" x2="1004.00" y1="1152.00" y2="1165.00" stroke="#375973" stroke-width="4"/>
+<line x1="1028.00" x2="1004.00" y1="1178.00" y2="1165.00" stroke="#375973" stroke-width="4"/>
+<line x1="1576.00" x2="1678.00" y1="1165.00" y2="1165.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1654.00" x2="1678.00" y1="1178.00" y2="1165.00" stroke="#375973" stroke-width="4"/>
+<line x1="1654.00" x2="1678.00" y1="1152.00" y2="1165.00" stroke="#375973" stroke-width="4"/>
 </g>
 <g id="auth-form">
 <rect x="22" y="12" width="890" height="340" fill="white" stroke="#294456" stroke-width="4"/>
@@ -58,33 +61,42 @@
 <text x="1162.00" y="809.29" font-family="Arial" font-size="39" fill="#172634" text-anchor="start" >+ values()</text>
 </g>
 <g id="login-view">
-<rect x="22" y="982" width="601" height="366" fill="white" stroke="#294456" stroke-width="4"/>
-<rect x="22" y="982" width="601" height="123" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="322.50" y="1030.08" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle" >«класс Django»</text>
-<text x="322.50" y="1081.53" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">LoginView</text>
-<text x="48.00" y="1169.60" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >+ authentication_form</text>
-<line x1="22.00" x2="623.00" y1="1191.67" y2="1191.67" stroke="#294456" stroke-width="3"/>
-<text x="48.00" y="1239.27" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >+ get_form_class()</text>
-<text x="48.00" y="1308.93" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >+ form_valid(form)</text>
+<rect x="22" y="982" width="440" height="366" fill="white" stroke="#294456" stroke-width="4"/>
+<rect x="22" y="982" width="440" height="123" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="242.00" y="1030.00" font-family="Arial" font-size="34" fill="#37536b" text-anchor="middle">«класс Django»</text>
+<text x="242.00" y="1082.00" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">LoginView</text>
+<text x="42.00" y="1165.33" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">+ authentication_form</text>
+<line x1="22.00" x2="462.00" y1="1188.67" y2="1188.67" stroke="#294456" stroke-width="3"/>
+<text x="42.00" y="1238.00" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">+ get_form_class()</text>
+<text x="42.00" y="1310.67" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">+ form_valid(form)</text>
 </g>
 <g id="inventory">
-<rect x="716" y="982" width="616" height="366" fill="white" stroke="#294456" stroke-width="4"/>
-<rect x="716" y="982" width="616" height="123" fill="#e3f0ef" stroke="#294456" stroke-width="4"/>
-<text x="1024.00" y="1030.08" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle" >«модуль товаров»</text>
-<text x="1024.00" y="1081.53" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">inventory</text>
-<text x="736.00" y="1157.89" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >management_products()</text>
-<text x="736.00" y="1212.14" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >create_product()</text>
-<text x="736.00" y="1266.39" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >update_product()</text>
-<text x="736.00" y="1320.64" font-family="Arial" font-size="37" fill="#172634" text-anchor="start" >set_archived()</text>
+<rect x="554" y="982" width="450" height="366" fill="white" stroke="#294456" stroke-width="4"/>
+<rect x="554" y="982" width="450" height="123" fill="#e3f0ef" stroke="#294456" stroke-width="4"/>
+<text x="779.00" y="1030.00" font-family="Arial" font-size="34" fill="#37536b" text-anchor="middle">«модуль товаров»</text>
+<text x="779.00" y="1082.00" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">inventory</text>
+<text x="574.00" y="1156.25" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">management_products()</text>
+<text x="574.00" y="1210.75" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">create_product()</text>
+<text x="574.00" y="1265.25" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">update_product()</text>
+<text x="574.00" y="1319.75" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">set_archived()</text>
 </g>
 <g id="views">
-<rect x="1430" y="982" width="596" height="366" fill="white" stroke="#294456" stroke-width="4"/>
-<rect x="1430" y="982" width="596" height="123" fill="#e3f0ef" stroke="#294456" stroke-width="4"/>
-<text x="1728.00" y="1030.08" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle" >«модуль представлений»</text>
-<text x="1728.00" y="1081.53" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">panel.views</text>
-<text x="1450.00" y="1167.28" font-family="Arial" font-size="38" fill="#172634" text-anchor="start" >catalog()</text>
-<text x="1450.00" y="1239.61" font-family="Arial" font-size="38" fill="#172634" text-anchor="start" >edit()</text>
-<text x="1450.00" y="1311.94" font-family="Arial" font-size="38" fill="#172634" text-anchor="start" >archive()</text>
+<rect x="1106" y="982" width="470" height="366" fill="white" stroke="#294456" stroke-width="4"/>
+<rect x="1106" y="982" width="470" height="123" fill="#e3f0ef" stroke="#294456" stroke-width="4"/>
+<text x="1341.00" y="1030.00" font-family="Arial" font-size="34" fill="#37536b" text-anchor="middle">«модуль представлений»</text>
+<text x="1341.00" y="1082.00" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">panel.views</text>
+<text x="1126.00" y="1156.25" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">staff_page()</text>
+<text x="1126.00" y="1210.75" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">catalog()</text>
+<text x="1126.00" y="1265.25" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">edit(), archive()</text>
+<text x="1126.00" y="1319.75" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">orders(), pack()</text>
+</g>
+<g id="store">
+<rect x="1678" y="982" width="348" height="366" fill="white" stroke="#294456" stroke-width="4"/>
+<rect x="1678" y="982" width="348" height="123" fill="#e3f0ef" stroke="#294456" stroke-width="4"/>
+<text x="1852.00" y="1030.00" font-family="Arial" font-size="34" fill="#37536b" text-anchor="middle">«модуль заказов»</text>
+<text x="1852.00" y="1082.00" font-family="Arial" font-size="45" fill="#172634" text-anchor="middle" font-weight="bold">store</text>
+<text x="1698.00" y="1183.50" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">get_order()</text>
+<text x="1698.00" y="1292.50" font-family="Arial" font-size="37" fill="#172634" text-anchor="start">pack_order()</text>
 </g>
 <g id="legend">
 <line x1="293.00" x2="402.00" y1="1429.00" y2="1429.00" stroke="#375973" stroke-width="4"/>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1490" viewBox="0 0 2048 1490">
-<title>Варианты использования веб-панели</title><desc>Сотрудник входит в панель, отбирает товары, создаёт и меняет карточки, управляет архивом и печатает ведомость.</desc>
+<title>Варианты использования веб-панели</title><desc>Сотрудник входит в веб-панель, ведёт каталог, формирует ведомость, просматривает заказы покупателей из Qt и подтверждает сборку.</desc>
 <rect width="2048" height="1490" fill="white"/>
 <g id="system">
 <rect x="324" y="12" width="1712" height="1466" fill="#ffffff" stroke="#294456" stroke-width="4"/>
@@ -14,85 +14,112 @@
 <text x="152.00" y="1037.18" font-family="Arial" font-size="44" fill="#172634" text-anchor="middle" font-weight="bold">Сотрудник</text>
 </g>
 <g id="associations">
-<line x1="242.00" x2="458.00" y1="766.00" y2="217.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="405.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="593.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="781.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="969.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="1157.00" stroke="#294456" stroke-width="3.8"/>
-<line x1="242.00" x2="458.00" y1="766.00" y2="1345.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="196.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="345.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="494.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="643.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="792.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="941.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="1090.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="1239.00" stroke="#294456" stroke-width="3.8"/>
+<line x1="242.00" x2="458.00" y1="766.00" y2="1388.00" stroke="#294456" stroke-width="3.8"/>
 </g>
 <g id="goal-0">
-<ellipse cx="766" cy="217" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="231.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Войти в панель</text>
+<ellipse cx="766" cy="196" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="209.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Войти в панель</text>
 </g>
 <g id="goal-1">
-<ellipse cx="766" cy="405" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="396.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Найти и отобрать</text>
-<text x="766.00" y="442.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >товары</text>
+<ellipse cx="766" cy="345" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="358.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Найти товары</text>
 </g>
 <g id="goal-2">
-<ellipse cx="766" cy="593" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="607.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Добавить товар</text>
+<ellipse cx="766" cy="494" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="507.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Добавить товар</text>
 </g>
 <g id="goal-3">
-<ellipse cx="766" cy="781" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="795.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Изменить карточку</text>
+<ellipse cx="766" cy="643" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="656.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Изменить карточку</text>
 </g>
 <g id="goal-4">
-<ellipse cx="766" cy="969" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="960.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Убрать в архив</text>
-<text x="766.00" y="1006.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >или восстановить</text>
+<ellipse cx="766" cy="792" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="784.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Убрать в архив</text>
+<text x="766.00" y="826.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">или восстановить</text>
 </g>
 <g id="goal-5">
-<ellipse cx="766" cy="1157" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="1148.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Сформировать</text>
-<text x="766.00" y="1194.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >ведомость остатков</text>
+<ellipse cx="766" cy="941" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="933.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Сформировать</text>
+<text x="766.00" y="975.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">ведомость остатков</text>
 </g>
 <g id="goal-6">
-<ellipse cx="766" cy="1345" rx="308" ry="76" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
-<text x="766.00" y="1359.49" font-family="Arial" font-size="42" fill="#172634" text-anchor="middle" >Выйти из панели</text>
+<ellipse cx="766" cy="1090" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="1103.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Просмотреть заказы</text>
+</g>
+<g id="goal-7">
+<ellipse cx="766" cy="1239" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="1252.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Подтвердить сборку</text>
+</g>
+<g id="goal-8">
+<ellipse cx="766" cy="1388" rx="308" ry="64" fill="#edf3f7" stroke="#294456" stroke-width="4"/>
+<text x="766.00" y="1401.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Выйти из панели</text>
 </g>
 <g id="included-0">
-<ellipse cx="1685" cy="217" rx="316" ry="76" fill="#ffffff" stroke="#294456" stroke-width="4"/>
-<text x="1685.00" y="208.15" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >Проверить права</text>
-<text x="1685.00" y="254.15" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >сотрудника</text>
+<ellipse cx="1685" cy="196" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="188.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Проверить права</text>
+<text x="1685.00" y="230.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">сотрудника</text>
 </g>
 <g id="included-2">
-<ellipse cx="1685" cy="593" rx="316" ry="76" fill="#ffffff" stroke="#294456" stroke-width="4"/>
-<text x="1685.00" y="584.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >Проверить</text>
-<text x="1685.00" y="630.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >уникальность артикула</text>
+<ellipse cx="1685" cy="494" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="486.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Проверить</text>
+<text x="1685.00" y="528.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">уникальность артикула</text>
 </g>
 <g id="included-3-5">
-<ellipse cx="1685" cy="875.0" rx="316" ry="76" fill="#ffffff" stroke="#294456" stroke-width="4"/>
-<text x="1685.00" y="866.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >Сверить версию</text>
-<text x="1685.00" y="912.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >товара</text>
+<ellipse cx="1685" cy="717.5" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="709.50" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Сверить версию</text>
+<text x="1685.00" y="751.50" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">товара</text>
 </g>
 <g id="included-5">
-<ellipse cx="1685" cy="1157" rx="316" ry="76" fill="#ffffff" stroke="#294456" stroke-width="4"/>
-<text x="1685.00" y="1148.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >Рассчитать остаток</text>
-<text x="1685.00" y="1194.14" font-family="Arial" font-size="41" fill="#172634" text-anchor="middle" >и стоимость</text>
+<ellipse cx="1685" cy="941" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="933.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Рассчитать остаток</text>
+<text x="1685.00" y="975.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">и стоимость</text>
+</g>
+<g id="included-6">
+<ellipse cx="1685" cy="1090" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="1082.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Показать состав</text>
+<text x="1685.00" y="1124.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">и сумму заказа</text>
+</g>
+<g id="included-7">
+<ellipse cx="1685" cy="1239" rx="316" ry="64" fill="#ffffff" stroke="#294456" stroke-width="4"/>
+<text x="1685.00" y="1231.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">Изменить статус</text>
+<text x="1685.00" y="1273.00" font-family="Arial" font-size="39" fill="#172634" text-anchor="middle">заказа</text>
 </g>
 <g id="includes">
-<line x1="1074.00" x2="1369.00" y1="217.00" y2="217.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1342.00" x2="1369.00" y1="202.00" y2="217.00" stroke="#375973" stroke-width="4"/>
-<line x1="1342.00" x2="1369.00" y1="232.00" y2="217.00" stroke="#375973" stroke-width="4"/>
-<text x="1221.50" y="193.42" font-family="Arial" font-size="36" fill="#37536b" text-anchor="middle" >«include»</text>
-<line x1="1074.00" x2="1369.00" y1="593.00" y2="593.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1342.00" x2="1369.00" y1="578.00" y2="593.00" stroke="#375973" stroke-width="4"/>
-<line x1="1342.00" x2="1369.00" y1="608.00" y2="593.00" stroke="#375973" stroke-width="4"/>
-<text x="1221.50" y="569.42" font-family="Arial" font-size="36" fill="#37536b" text-anchor="middle" >«include»</text>
-<line x1="1074.00" x2="1389.61" y1="781.00" y2="848.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1366.32" x2="1389.61" y1="827.72" y2="848.00" stroke="#375973" stroke-width="4"/>
-<line x1="1360.09" x2="1389.61" y1="857.07" y2="848.00" stroke="#375973" stroke-width="4"/>
-<text x="1231.81" y="779.92" font-family="Arial" font-size="36" fill="#37536b" text-anchor="middle" >«include»</text>
-<line x1="1074.00" x2="1389.61" y1="969.00" y2="902.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1360.09" x2="1389.61" y1="892.93" y2="902.00" stroke="#375973" stroke-width="4"/>
-<line x1="1366.32" x2="1389.61" y1="922.28" y2="902.00" stroke="#375973" stroke-width="4"/>
-<text x="1231.81" y="995.92" font-family="Arial" font-size="36" fill="#37536b" text-anchor="middle" >«include»</text>
-<line x1="1074.00" x2="1369.00" y1="1157.00" y2="1157.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
-<line x1="1342.00" x2="1369.00" y1="1142.00" y2="1157.00" stroke="#375973" stroke-width="4"/>
-<line x1="1342.00" x2="1369.00" y1="1172.00" y2="1157.00" stroke="#375973" stroke-width="4"/>
-<text x="1221.50" y="1133.42" font-family="Arial" font-size="36" fill="#37536b" text-anchor="middle" >«include»</text>
+<line x1="1074.00" x2="1369.00" y1="196.00" y2="196.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1345.00" x2="1369.00" y1="209.00" y2="196.00" stroke="#375973" stroke-width="4"/>
+<line x1="1345.00" x2="1369.00" y1="183.00" y2="196.00" stroke="#375973" stroke-width="4"/>
+<text x="1221.50" y="180.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1369.00" y1="494.00" y2="494.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1345.00" x2="1369.00" y1="507.00" y2="494.00" stroke="#375973" stroke-width="4"/>
+<line x1="1345.00" x2="1369.00" y1="481.00" y2="494.00" stroke="#375973" stroke-width="4"/>
+<text x="1221.50" y="478.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1384.83" y1="643.00" y2="697.50" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1358.94" x2="1384.83" y1="706.16" y2="697.50" stroke="#375973" stroke-width="4"/>
+<line x1="1363.43" x2="1384.83" y1="680.55" y2="697.50" stroke="#375973" stroke-width="4"/>
+<text x="1229.41" y="627.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1384.83" y1="792.00" y2="737.50" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1363.43" x2="1384.83" y1="754.45" y2="737.50" stroke="#375973" stroke-width="4"/>
+<line x1="1358.94" x2="1384.83" y1="728.84" y2="737.50" stroke="#375973" stroke-width="4"/>
+<text x="1229.41" y="811.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1369.00" y1="941.00" y2="941.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1345.00" x2="1369.00" y1="954.00" y2="941.00" stroke="#375973" stroke-width="4"/>
+<line x1="1345.00" x2="1369.00" y1="928.00" y2="941.00" stroke="#375973" stroke-width="4"/>
+<text x="1221.50" y="925.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1369.00" y1="1090.00" y2="1090.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1345.00" x2="1369.00" y1="1103.00" y2="1090.00" stroke="#375973" stroke-width="4"/>
+<line x1="1345.00" x2="1369.00" y1="1077.00" y2="1090.00" stroke="#375973" stroke-width="4"/>
+<text x="1221.50" y="1074.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
+<line x1="1074.00" x2="1369.00" y1="1239.00" y2="1239.00" stroke="#375973" stroke-width="4" stroke-dasharray="15 11"/>
+<line x1="1345.00" x2="1369.00" y1="1252.00" y2="1239.00" stroke="#375973" stroke-width="4"/>
+<line x1="1345.00" x2="1369.00" y1="1226.00" y2="1239.00" stroke="#375973" stroke-width="4"/>
+<text x="1221.50" y="1223.00" font-family="Arial" font-size="35" fill="#37536b" text-anchor="middle">«include»</text>
 </g>
 </svg>
