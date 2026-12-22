@@ -41,7 +41,8 @@ Column {
     }
 
     function normalize(value) {
-        return value.toLowerCase().replace(/ё/g, "е").replace(/[\s\-·–—]/g, "")
+        const text = value.toLowerCase().replace(/ё/g, "е")
+        return text.replace(/[\s_\-·–—]/g, "") || text.trim()
     }
     function amount(n) {
         const ending = n % 100

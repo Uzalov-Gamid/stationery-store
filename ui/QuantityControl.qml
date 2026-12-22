@@ -48,12 +48,15 @@ Item {
         }
         ShopText {
             anchors.centerIn: parent
-            text: control.includePrice ? control.product.qty + " × " + control.product.price : control.product.qty
+            readonly property bool split: control.includePrice
+                && (control.product.qty + " × " + control.product.price).length > 13
+            text: control.includePrice ? control.product.qty + (split ? " ×\n" : " × ") + control.product.price
+                : control.product.qty
             width: parent.width - (control.includePrice ? 66 : 78)
             horizontalAlignment: Text.AlignHCenter
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 10
-            font.pixelSize: control.includePrice ? 13 : 15
+            minimumPixelSize: 9
+            font.pixelSize: split ? 11 : control.includePrice ? 13 : 15
             color: T.ink
             font.weight: Font.DemiBold
         }
