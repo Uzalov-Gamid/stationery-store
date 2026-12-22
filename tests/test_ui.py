@@ -19,6 +19,9 @@ from PySide6.QtTest import QTest
 
 from main import close_windows, open_windows
 from client import local_service
+from inventory import create_product, set_archived, update_product
+from server import _Handler
+from store import open_store
 
 
 def visible_items(root):
@@ -368,6 +371,122 @@ class ShopWindowTests(WindowTestCase):
         self.assertEqual(self.shop.total, "952 ₽")
         self.click("decrease-9")
         self.assertEqual(self.shop.count, 0)
+
+
+class LiveCatalogTests(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        self.db = self.enterContext(closing(open_store(self.database)))
+
+    def test_new_category_and_product_follow_live_edits_and_archive(self):
+        self.window.resize(340, 580)
+        item = create_product(self.db, sku="ART-42", name="Набор пастели", category="Рисование",
+                              price_kopecks=48550, stock=5)
+        # Ускоряем очередной опрос без ручного обновления и перехода на другую страницу.
+        self.assertTrue(self.shop.poll.isActive())
+        self.shop.poll.setInterval(200)
+        self.until(lambda: item in self.shop.catalog)
+        self.shop.poll.setInterval(3000)
+        QTest.qWait(70)
+        self.assertEqual(self.controls()[f"placeholder-sku-{item}"].property("text"), "ART-42")
+        self.assertEqual(self.shop.categories[-1], "Рисование")
+        self.click("more-categories")
+        self.click("filter-5")
+        self.assertEqual(self.controls()["result-count"].property("text"), "1 товар")
+        self.click("toggle-search")
+        self.controls()["search"].setProperty("text", "art 42")
+        self.click(f"details-{item}")
+        self.assertEqual(self.controls()["detail-price"].property("text"), "485,50 ₽")
+        update_product(self.db, item, 0, name="Мягкая пастель", category="Рисование",
+                       price_kopecks=49000, stock=2)
+        self.shop.refresh()
+        self.until(lambda: self.controls()["detail-title"].property("text") == "Мягкая пастель")
+        self.assertEqual(self.controls()["detail-stock"].property("text"), "В наличии 2 шт.")
+        self.assertEqual(self.controls()["detail-price"].property("text"), "490 ₽")
+        set_archived(self.db, item, 1, True)
+        self.shop.refresh()
+        self.until(lambda: "close-detail" not in self.controls())
+        self.assertEqual(self.window.property("category"), 0)
+        self.assertNotIn(f"details-{item}", self.controls())
+        self.assertIn("снят с продажи", self.controls()["tip"].property("text"))
+        set_archived(self.db, item, 2, False)
+        self.shop.refresh()
+        self.until(lambda: f"details-{item}" in self.controls())
+        QTest.qWait(50)
+        self.click(f"details-{item}")
+        self.click(f"detail-add-{item}")
+        self.click("detail-cart")
+        self.assertEqual(self.shop.total, "490 ₽")
+
+    def test_cart_keeps_available_items_and_reconciles_prices_and_quantity(self):
+        self.click("add-7")
+        self.click("increase-7")
+        self.click("add-8")
+        self.click("cart")
+        initial = self.shop.request_id
+        set_archived(self.db, 8, 0, True)
+        update_product(self.db, 7, 0, name="Блокнот", category="Бумага", price_kopecks=31520, stock=1)
+        self.shop.refresh()
+        self.until(lambda: self.shop.cart == {7: 1})
+        self.assertNotEqual(self.shop.request_id, initial)
+        self.assertEqual(self.shop.total, "315,20 ₽")
+        tip = self.controls()["tip"].property("text")
+        for word in ("убраны", "остатка", "Цены"):
+            self.assertIn(word, tip)
+        self.assertNotIn("cart-detail-8", self.controls())
+        self.assertFalse(self.controls()["increase-7"].isEnabled())
+        current = self.shop.request_id
+        set_archived(self.db, 8, 1, False)
+        self.shop.refresh()
+        self.until(lambda: 8 in self.shop.catalog)
+        self.assertEqual(self.shop.request_id, current)
+        self.click("checkout")
+        self.until(lambda: self.shop.orders)
+        self.assertEqual(self.shop.orders[0]["total"], "315,20 ₽")
+
+    def test_stock_runs_out_before_checkout_and_cart_recovers(self):
+        self.click("add-7")
+        self.click("cart")
+        initial = self.shop.request_id
+        self.shop.poll.stop()
+        self.db.execute("UPDATE products SET stock = 0 WHERE id = 7")
+        self.click("checkout")
+        self.until(lambda: not self.shop.cart)
+        self.assertNotEqual(self.shop.request_id, initial)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM orders").fetchone()[0], 0)
+        self.assertNotIn("checkout", self.controls())
+        self.click("browse-cart")
+        self.click("add-8")
+        self.assertEqual(self.shop.cart, {8: 1})
+
+    def test_lost_confirmation_keeps_request_even_if_last_unit_was_sold(self):
+        self.db.execute("UPDATE products SET stock = 1 WHERE id = 7")
+        self.click("add-7")
+        self.click("cart")
+        self.until(lambda: self.shop.catalog[7]["stock"] == 1)
+        original = self.shop.request_id
+        reply = _Handler._reply
+
+        def drop_confirmation(handler, status, data):
+            if handler.path == "/orders" and handler.command == "POST":
+                handler.close_connection = True
+                return
+            reply(handler, status, data)
+
+        with patch.object(_Handler, "_reply", drop_confirmation):
+            self.click("checkout")
+            self.until(lambda: self.shop.unconfirmed)
+        self.shop.refresh()
+        self.until(lambda: self.shop.catalog[7]["stock"] == 0)
+        self.assertEqual(self.shop.cart, {7: 1})
+        self.assertEqual(self.shop.request_id, original)
+        self.assertIn("Повторить", self.controls()["checkout"].property("text"))
+        self.click("checkout")
+        self.until(lambda: self.shop.orders)
+        self.assertFalse(self.shop.unconfirmed)
+        self.assertFalse(self.shop.cart)
+        self.assertEqual(len(self.shop.orders), 1)
+        self.assertEqual(self.db.execute("SELECT request_id FROM orders").fetchone()[0], original)
 
 
 class PairedWindowTests(WindowTestCase):
