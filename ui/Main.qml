@@ -29,6 +29,7 @@ ApplicationWindow {
         }
         function onSignedOut() {
             timer.stop()
+            detail.dismiss()
             win.page = 6
             win.previousPage = 6
             scroll.contentY = 0

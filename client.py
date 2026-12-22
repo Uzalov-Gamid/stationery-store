@@ -6,7 +6,7 @@ from secrets import token_urlsafe
 from threading import Thread
 from weakref import ref
 
-from PySide6.QtCore import QObject, QUrl
+from PySide6.QtCore import QObject, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkRequest
 
 from server import create_server
@@ -31,6 +31,8 @@ def local_service(path):
 
 
 class StoreClient(QObject):
+    sessionExpired = Signal(str)
+
     def __init__(self, base_url, token, parent=None):
         super().__init__(parent)
         self.base_url = base_url
@@ -74,6 +76,10 @@ class StoreClient(QObject):
                 return
             if status != 200:
                 error = content.get("error", "Не удалось выполнить запрос.")
+                if status == 401 and client._token != client._initial_token:
+                    client.sessionExpired.emit(error)
+                    if version != client._session_version:
+                        return
                 callback(None, NoResponse(error) if status >= 500 else error)
                 return
             callback(content, None)

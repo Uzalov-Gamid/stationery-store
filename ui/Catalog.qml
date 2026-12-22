@@ -17,6 +17,7 @@ Column {
     signal openProduct(int productId)
     signal browse()
     signal resetScroll()
+    onVisibleChanged: if (!visible) sorter.close()
     readonly property var categories: [""].concat(shop?.categories ?? [])
     onCategoriesChanged: {
         if (!categories.includes(selectedCategory)) selectedCategory = ""

@@ -20,6 +20,7 @@ class Session(QObject):
     def __init__(self, client, profile_path=None, parent=None):
         super().__init__(parent)
         self._client = client
+        client.sessionExpired.connect(self._expire)
         self._path = Path(profile_path) if profile_path is not None else None
         self._profiles = {}
         self._profile = self._preferences(None)
@@ -92,6 +93,11 @@ class Session(QObject):
             self.signedIn.emit()
         else:
             self.signedOut.emit()
+
+    def _expire(self, reason):
+        if self._authenticated and self._email:
+            self._switch(False)
+            self._status(False, reason)
 
     def _sign_in(self, route, email, password):
         if self._busy or self._authenticated:

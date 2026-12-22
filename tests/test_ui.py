@@ -21,7 +21,7 @@ from client import local_service
 from inventory import create_product, set_archived, update_product
 from main import close_window, open_window
 from server import STAFF, _Handler
-from store import get_order, open_store, pack_order
+from store import get_order, open_store, pack_order, set_customer_blocked, set_review_hidden
 
 
 def visible_items(root):
@@ -150,6 +150,32 @@ class SignInTests(WindowTestCase):
         self.click("auth-guest")
         self.assertEqual(self.shop.cart, {8: 1})
 
+    def test_block_dismisses_product_and_lets_another_customer_in(self):
+        self.click("auth-switch")
+        password = token_urlsafe()
+        self.fill(password)
+        self.until(lambda: len(self.shop.products) == 36)
+        self.click("page-0")
+        self.click("add-7")
+        self.click("details-7")
+        with closing(open_store(self.database)) as db:
+            user_id = db.execute("SELECT user_id FROM accounts").fetchone()[0]
+            set_customer_blocked(db, user_id, True)
+        self.shop.poll.setInterval(100)
+        self.until(lambda: not self.shop.session.authenticated)
+        QTest.qWait(240)
+        self.assertNotIn("close-detail", self.controls())
+        self.assertIn("заблокировал", self.controls()["auth-error"].property("text"))
+        self.fill(password)
+        self.assertFalse(self.shop.session.authenticated)
+        self.assertIn("заблокировал", self.controls()["auth-error"].property("text"))
+        self.click("auth-switch")
+        self.controls()["auth-email"].setProperty("text", "another@example.org")
+        self.controls()["auth-password"].setProperty("text", token_urlsafe())
+        self.click("auth-submit")
+        self.until(lambda: self.shop.session.authenticated)
+        self.assertEqual(self.shop.count, 0)
+
     def test_home_features_and_global_search(self):
         self.window.resize(340, 520)
         QTest.qWait(50)
@@ -248,6 +274,20 @@ class ShopWindowTests(WindowTestCase):
         self.click("details-7")
         self.until(lambda: bool(self.shop.reviews.rows))
         self.assertEqual(self.controls()["my-review"].property("text"), "Хорошая бумага")
+
+    def test_open_product_reflects_review_moderation(self):
+        self.click("details-7")
+        self.until(lambda: not self.shop.reviews.busy)
+        self.shop.reviews.submit(4, "Гладкая бумага")
+        self.until(lambda: bool(self.shop.reviews.rows))
+        self.shop.poll.setInterval(100)
+        with closing(open_store(self.database)) as db:
+            set_review_hidden(db, 7, 1, 0, True)
+            self.until(lambda: not self.shop.reviews.rows)
+            self.assertNotIn("my-review", self.controls())
+            set_review_hidden(db, 7, 1, 1, False)
+            self.until(lambda: bool(self.shop.reviews.rows))
+        self.assertEqual(self.controls()["my-review"].property("text"), "Гладкая бумага")
 
     def test_my_reviews_empty_state_returns_to_full_catalog(self):
         self.click("profile")

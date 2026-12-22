@@ -8,6 +8,7 @@ Column {
     readonly property var rows: model?.rows ?? []
     readonly property var products: shop?.inventory ?? []
     readonly property bool editing: editor.visible
+    onVisibleChanged: if (!visible) editor.close()
     signal openProduct(int productId)
     signal browse()
 

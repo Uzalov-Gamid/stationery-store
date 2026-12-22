@@ -185,21 +185,21 @@ class Shop(QObject):
         self.page = page
         if page == 7 and self._session.authenticated:
             self._my_reviews.refresh()
-        if page != 5:
-            self.poll.start()
-        else:
-            self.poll.stop()
+        self.poll.start()
         self.refresh()
 
     def _poll(self):
         # Медленный ответ должен успеть вернуться до следующего опроса.
         if self._refreshing != self._version:
             self.refresh()
+        self._reviews.poll()
+        if self.page == 7:
+            self._my_reviews.poll()
 
     @Slot()
     def refresh(self):
         self._version += 1
-        if self._closed or self.page == 5 or self.busy or not self._session.authenticated:
+        if self._closed or self.busy or not self._session.authenticated:
             return
         version = self._version
         self._refreshing = version

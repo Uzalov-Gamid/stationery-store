@@ -32,6 +32,10 @@ Popup {
         NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 155; easing.type: Easing.InQuad }
     }
 
+    function dismiss() {
+        reviews.closeEditor()
+        close()
+    }
     function show(id) {
         productId = id
         if (!product) return
@@ -42,8 +46,7 @@ Popup {
     }
     onProductChanged: {
         if (visible && productId && !product) {
-            reviews.closeEditor()
-            close()
+            dismiss()
             shop?.message("Товар снят с продажи")
         }
     }

@@ -21,6 +21,7 @@ class _ReviewList(QObject):
         self._client = client
         self._route = None
         self._version = 0
+        self._polling = None
         self._rows = []
         self._busy = False
         self._error = ""
@@ -53,7 +54,12 @@ class _ReviewList(QObject):
         self._route = None
         self._update([], False, "")
 
-    def _request(self, route, body=None, on_success=None):
+    def poll(self):
+        # Не прерываем ввод и не мигаем индикатором при модерации открытого отзыва.
+        if self._route and not self._busy and not self._error and self._polling != self._version:
+            self._request(self._route, background=True)
+
+    def _request(self, route, body=None, on_success=None, *, background=False):
         # URL может совпасть после смены аккаунта или возврата к товару.
         self._version += 1
         version = self._version
@@ -63,14 +69,19 @@ class _ReviewList(QObject):
         def received(rows, error):
             if version != self._version:
                 return
+            self._polling = None
             if error:
-                self._update(previous, False, error)
+                if not background:
+                    self._update(previous, False, error)
                 return
             self._update([_review(row) for row in rows], False, "")
             if on_success is not None and version == self._version:
                 on_success()
 
-        self._update(previous, True, "")
+        if background:
+            self._polling = version
+        else:
+            self._update(previous, True, "")
         self._client.request(route, received, body)
 
 
