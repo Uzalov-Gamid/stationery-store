@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Покупатель № {{ buyer.user_id }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'customers' %}">← Покупатели</a>
+<div class="account">
+  <div>
+    <h1>{{ buyer.email }}</h1>
+    <p>Покупатель № {{ buyer.user_id }} · {% if buyer.blocked %}<b class="out">Доступ заблокирован</b>{% else %}Доступ открыт{% endif %}</p>
+  </div>
+  {% if buyer.blocked %}
+    <form method="post" action="{% url 'unblock' buyer.user_id %}">{% csrf_token %}<button class="primary">Разблокировать</button></form>
+  {% else %}
+    <form method="post" action="{% url 'block' buyer.user_id %}">{% csrf_token %}<button class="danger">Заблокировать</button></form>
+  {% endif %}
+</div>
+<p class="hint">{% if buyer.blocked %}После разблокировки покупатель сможет войти заново.{% else %}Блокировка завершит сеансы покупателя при следующем запросе. Заказы и отзывы сохранятся.{% endif %}</p>
+<div class="history">
+  <section>
+    <h2>Заказы <span>{{ orders|length }}</span></h2>
+    {% for order in orders %}
+      <a class="history-order" href="{% url 'orders' %}?order={{ order.id }}#receipt">
+        <div><b>№ {{ order.id|stringformat:"03d" }}</b><small>{{ order.placed|date:"d.m.Y · H:i" }}</small></div>
+        <span>{% if order.status == 'new' %}В работе{% else %}Собран{% endif %}</span><b>{{ order.amount }} ₽</b>
+      </a>
+    {% empty %}<p>Заказов пока нет.</p>{% endfor %}
+    {% if orders %}<div class="sum"><span>Всего</span><span>{{ total }} ₽</span></div>{% endif %}
+  </section>
+  <section>
+    <h2>Отзывы <span>{{ reviews|length }}</span></h2>
+    {% for row in reviews %}
+      <a class="history-review" href="{% url 'reviews' %}?buyer={{ buyer.user_id }}#review-{{ row.product_id }}-{{ buyer.user_id }}">
+        <b>{{ row.name }}</b><small>{{ row.rating }} из 5 · {% if row.hidden %}Скрыт{% else %}Открыт{% endif %}</small>
+        <p>{{ row.text|truncatechars:145 }}</p>
+      </a>
+    {% empty %}<p>Отзывов пока нет.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -21,6 +21,9 @@
     <article id="receipt">
       <h2>Заказ № {{ selected.id|stringformat:"03d" }}</h2>
       <time>{{ selected.placed|date:"d.m.Y · H:i" }} МСК</time>
+      {% if selected.email %}
+        <a class="order-owner" href="{% url 'customer' selected.buyer_id %}">{{ selected.email }}</a>
+      {% else %}<small>Гостевой заказ</small>{% endif %}
       <div class="stages">
         <i>{% include "icon.html" with icon="check" %}</i>Принят
         <span></span>

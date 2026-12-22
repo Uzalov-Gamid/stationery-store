@@ -147,9 +147,10 @@ def orders(request, db):
     # Список и состав выбранного заказа должны относиться к одному снимку базы.
     db.execute("BEGIN")
     rows = db.execute("""
-        SELECT o.id, o.created_at, o.status, SUM(i.quantity) AS quantity,
+        SELECT o.id, o.created_at, o.status, o.buyer_id, a.email,
                SUM(i.quantity * i.unit_price_kopecks) AS amount
         FROM orders o JOIN order_items i ON i.order_id = o.id
+        LEFT JOIN accounts a ON a.user_id = o.buyer_id
         GROUP BY o.id
         ORDER BY o.status, CASE WHEN o.status = 'new' THEN o.id ELSE -o.id END
     """).fetchall()

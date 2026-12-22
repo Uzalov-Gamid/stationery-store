@@ -1,0 +1,18 @@
+<form class="filter directory-filter" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  {% if scope %}
+    {% if request.GET.buyer %}<input type="hidden" name="buyer" value="{{ request.GET.buyer }}">
+    {% elif request.GET.product %}<input type="hidden" name="product" value="{{ request.GET.product }}">{% endif %}
+  {% endif %}
+  <label class="search">{% include "icon.html" with icon="search" %}
+    <input type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" maxlength="254" aria-label="Поиск">
+  </label>
+  {% if ratings %}
+    <select name="rating" aria-label="Оценка">
+      <option value="">Все оценки</option>
+      {% for score in "54321" %}<option value="{{ score }}"{% if rating == score %} selected{% endif %}>{{ score }} из 5</option>{% endfor %}
+    </select>
+  {% endif %}
+  <button>Найти</button>
+  {% if query or rating %}<a class="link" href="{% querystring q=None rating=None %}">Сбросить</a>{% endif %}
+</form>

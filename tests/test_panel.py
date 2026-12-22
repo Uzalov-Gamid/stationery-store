@@ -95,6 +95,87 @@ class PanelTests(unittest.TestCase):
         self.assertIn("2274,00", self.get("/report/?q=KL-12"))
         self.assertNotIn("KL-12", self.get("/report/?tab=empty"))
 
+    def test_staff_only_for_customer_and_review_data(self):
+        from django.test import Client
+        from accounts import register
+        from store import save_review
+        email = "person@example.org"
+        with closing(open_store(self.path)) as db:
+            pk, _ = register(db, email, token_urlsafe())
+            save_review(db, pk, 1, 4, "Отзыв для проверки")
+        profile = f"/customers/{pk}/"
+        urls = ["/customers/", profile, "/reviews/"]
+        actions = [profile + "block/", profile + "unblock/",
+                   f"/reviews/1/{pk}/hide/", f"/reviews/1/{pk}/publish/"]
+        browser = Client(enforce_csrf_checks=True, HTTP_HOST="127.0.0.1")
+        browser.force_login(self.manager)
+        for action in actions:
+            self.assertEqual(browser.get(action).status_code, 405)
+            self.assertEqual(browser.post(action, {"revision": "0"}).status_code, 403)
+        self.client.logout()
+        for user in (None, self.customer):
+            if user:
+                self.client.force_login(user)
+            for url in urls:
+                self.assertEqual(self.client.get(url).status_code, 302)
+            for url in actions:
+                self.assertEqual(self.client.post(url, {"revision": "0"}).status_code, 302)
+        with closing(open_store(self.path)) as db:
+            self.assertEqual(db.execute("SELECT blocked FROM accounts").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT hidden FROM reviews").fetchone()[0], 0)
+
+    def test_registered_accounts_have_separate_histories(self):
+        from accounts import register
+        from store import place_order, save_review
+        with closing(open_store(self.path)) as db:
+            buyer, email = register(db, "reader@example.org", token_urlsafe())
+            other, _ = register(db, "other@example.org", token_urlsafe())
+            order = place_order(db, buyer, {1: 2, 2: 1}, "basket-1")
+            place_order(db, buyer, {1: 1}, "basket-2")
+            place_order(db, other, {2: 3}, "other")
+            place_order(db, 1, {2: 1}, "guest")
+            save_review(db, buyer, 1, 5, "Хорошая тетрадь")
+            save_review(db, buyer, 2, 3, "Тонкая ручка")
+            save_review(db, other, 1, 3, "Другой автор")
+        self.assertIn("215,00 ₽", self.get("/customers/"))
+        self.assertNotIn("other@example.org", self.get("/customers/?q=READER"))
+        self.assertIn(email, self.get(f"/customers/?q={buyer}"))
+        page = self.get(f"/customers/{buyer}/")
+        self.assertIn("215,00 ₽", page)
+        self.assertIn(f"/orders/?order={order.id}", page)
+        self.assertIn("Хорошая тетрадь", page)
+        self.assertNotIn("Другой автор", page)
+        self.assertNotIn("password_hash", page)
+        self.assertIn(email, self.get(f"/orders/?order={order.id}"))
+        self.assertNotIn("Другой автор", self.get(f"/reviews/?buyer={buyer}"))
+        self.assertNotIn("Тонкая ручка", self.get("/reviews/?product=1"))
+        for pk in (1, 2, 9223372036854775808):
+            self.assertEqual(self.client.post(f"/customers/{pk}/block/").status_code, 404)
+        for action, tab in (("block", "blocked"), ("unblock", "active")):
+            self.assertEqual(self.client.post(f"/customers/{buyer}/{action}/").status_code, 302)
+            self.assertIn(email, self.get(f"/customers/?tab={tab}"))
+            self.assertIn("215,00 ₽", self.get(f"/customers/{buyer}/"))
+
+    def test_review_visibility_and_stale_action(self):
+        from store import list_reviews, save_review
+        with closing(open_store(self.path)) as db:
+            save_review(db, 1, 1, 2, "Первая редакция")
+            save_review(db, 1, 1, 5, "<b>Отлично</b>")
+        self.assertIn("&lt;b&gt;Отлично", self.get("/reviews/?q=ОТЛИЧНО&rating=5"))
+        self.assertNotIn("Отлично", self.get("/reviews/?rating=2"))
+        self.assertIn("Гость", self.get("/reviews/"))
+        for stale in ("", "0", "9999999999999999999999", "-1"):
+            self.client.post("/reviews/1/1/hide/", {"revision": stale})
+            self.assertIn("Отлично", self.get("/reviews/?tab=visible"))
+        response = self.client.post("/reviews/1/1/hide/?rating=5", {"revision": "1"})
+        self.assertEqual(response.url, "/reviews/?rating=5")
+        self.assertIn("Отлично", self.get("/reviews/?tab=hidden"))
+        with closing(open_store(self.path)) as db:
+            self.assertEqual(list_reviews(db, 1, 1), [])
+        self.client.post("/reviews/1/1/publish/", {"revision": "2"})
+        with closing(open_store(self.path)) as db:
+            self.assertEqual(list_reviews(db, 1, 1)[0]["text"], "<b>Отлично</b>")
+
     def test_queue_selection_and_archive(self):
         from store import place_order
         with closing(open_store(self.path)) as db:

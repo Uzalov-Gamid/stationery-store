@@ -211,3 +211,81 @@ th:nth-child(n+3), td:nth-child(n+3), .total td:nth-child(2) { white-space: nowr
     th, td { padding: 5pt; border: 1px solid #474747 }
     .report table { min-width: 0 }
 }
+
+/* Справочник покупателей и отзывы */
+nav { gap: clamp(24px, 4vw, 56px) }
+.sections { gap: clamp(18px, 2.4vw, 34px) }
+.editor-links, .account, .history-order, .review-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.order-owner, .byline, .editor-links a:last-child { display: inline-block; font-size: 14px; margin-top: 6px; overflow-wrap: anywhere }
+.order-owner:hover, .byline:hover, .editor-links a:hover { text-decoration: underline; text-underline-offset: 3px }
+.customer-line {
+    display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) 18% 9% 13% 8% 17%;
+    gap: 8px; padding: 21px 0; border-bottom: 1px solid var(--line); text-align: right;
+}
+.customer-line > :nth-child(-n+2) { text-align: left }
+.customer-line.heading { font-size: 13px; padding: 9px 0 12px }
+.customer-name, .account > div, .history > section, .review-copy { min-width: 0; max-width: 100%; overflow-wrap: anywhere }
+.customer-line time, .hint, .review-meta time, .history-order span { font-size: 14px }
+.customer-line:hover, .history a:hover, .feedback-row:target { background: var(--surface) }
+.hint { margin-top: 22px }
+.account { margin-top: 30px }
+.account p { margin-bottom: 0 }
+.account h1 { font-size: 32px }
+.history { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-top: 42px }
+.history h2 { font-size: 23px; border-bottom: 1px solid var(--ink); padding-bottom: 16px }
+.history h2 span { color: var(--muted); font-weight: 500; font-size: 17px; margin-left: 6px }
+.history a { padding: 19px 0; border-bottom: 1px solid var(--line) }
+.history-review { display: block }
+.history-review p { color: var(--ink); margin: 8px 0 0 }
+.feedback-row {
+    display: grid; grid-template-columns: 30% minmax(0, 1fr) 145px; align-items: start;
+    gap: 30px; border-top: 1px solid var(--line); padding: 24px 0; scroll-margin-top: 12px;
+}
+.feedback-row form { justify-self: end }
+.feedback-row button { min-width: 100px; font-size: 14px; min-height: 38px }
+.review-copy p { margin: 9px 0 4px; color: var(--ink); line-height: 1.55 }
+.review-meta { justify-content: start; flex-wrap: wrap; row-gap: 4px; font-size: 14px }
+.stars { font-size: 16px; line-height: 1; letter-spacing: 1px }
+.stars span { color: #cdced1 }
+.byline { color: var(--muted) }
+.mobile-label { display: none }
+@media (max-width: 970px) {
+    .sections .icon { display: none }
+    .logout > span { display: none }
+    .customer-line { grid-template-columns: minmax(0, 1fr) 18% 8% 13% 8% 17%; font-size: 14px }
+    .feedback-row { grid-template-columns: 31% minmax(0, 1fr) auto; gap: 20px }
+    .feedback-row .identity { gap: 10px }
+    .feedback-row .thumb { width: 40px; height: 40px }
+}
+@media (max-width: 720px) {
+    nav { flex-wrap: wrap; height: auto; gap: 0 }
+    .brand { height: 53px }
+    .logout > span { display: inline }
+    .sections { order: 3; width: 100%; justify-content: space-between; gap: 5px; height: 44px; margin-top: -3px }
+    .sections a { gap: 4px }
+    .customer-line.heading, .customer-line time { display: none }
+    .customer-line { grid-template-columns: 1fr auto auto; text-align: left; column-gap: 12px; font-size: 13px; padding: 16px 0 }
+    .customer-name { grid-column: 1/-1; font-size: 15px }
+    .access-state { grid-column: 2/-1; grid-row: 2; text-align: right }
+    .customer-line > b { grid-column: 1; grid-row: 2 }
+    .customer-line > span:nth-child(5) { grid-column: 2/-1; text-align: right }
+    .mobile-label { display: inline; color: var(--muted) }
+    .account { align-items: start; flex-direction: column; margin-top: 22px }
+    .account h1 { font-size: 24px }
+    .history { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px }
+    .history h2 { font-size: 21px }
+    .directory-filter:not(:has(select)) { grid-template-columns: minmax(0,1fr) auto }
+    .directory-filter:not(:has(select)) .search { grid-column: 1 }
+    .directory-filter:not(:has(select)) .link { grid-column: 1/-1; min-height: 30px; justify-self: start }
+    .feedback-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 19px 0 }
+    .feedback-row .identity { padding: 0; align-self: center; font-size: 14px }
+    .feedback-row .identity .thumb { position: relative; top: 0 }
+    .feedback-row button { padding: 0 9px; font-size: 13px; min-width: 0 }
+    .review-copy { grid-column: 1/-1; grid-row: 2 }
+}
+@media (max-width: 375px) {
+    .sections { font-size: 12px }
+    .feedback-row .identity .thumb { display: none }
+}

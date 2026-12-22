@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Покупатели{% endblock %}
+{% block content %}
+<div class="headline"><h1>Покупатели</h1><a class="link" href="{{ request.get_full_path }}">Обновить</a></div>
+{% include "tabs.html" %}
+{% include "management-filter.html" with placeholder="Почта или номер покупателя" %}
+<div class="customers">
+  <div class="customer-line heading"><span>Покупатель</span><span>Последний заказ</span><span>Заказы</span><span>Сумма</span><span>Отзывы</span><span>Доступ</span></div>
+  {% for person in customers %}
+    <a class="customer-line" href="{% url 'customer' person.user_id %}">
+      <div class="customer-name"><b>{{ person.email }}</b><small>Покупатель № {{ person.user_id }}</small></div>
+      <time>{% if person.last_order %}{{ person.last_order|date:"d.m.Y · H:i" }}{% else %}Нет заказов{% endif %}</time>
+      <span><span class="mobile-label">Заказы · </span>{{ person.purchases }}</span>
+      <b>{{ person.amount }} ₽</b>
+      <span><span class="mobile-label">Отзывы · </span>{{ person.reviews }}</span>
+      <span class="access-state">{% if person.blocked %}<span class="out">Заблокирован</span>{% else %}Открыт{% endif %}</span>
+    </a>
+  {% empty %}
+    <div class="empty">
+      {% include "icon.html" with icon="people" %}
+      {% if query or tab != 'all' %}<h2>Покупатели не найдены</h2><a href="{% url 'customers' %}">Сбросить фильтры</a>
+      {% else %}<h2>Покупателей пока нет</h2><p>Здесь появятся аккаунты после регистрации на витрине.</p>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+<p class="hint">Гостевые покупки доступны в разделе <a href="{% url 'orders' %}">«Заказы»</a>.</p>
+{% endblock %}

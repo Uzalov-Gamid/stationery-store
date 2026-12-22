@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Отзывы{% endblock %}
+{% block content %}
+<div class="headline"><h1>Отзывы</h1><a class="link" href="{{ request.get_full_path }}">Обновить</a></div>
+{% if scope %}<p class="scope">{{ scope }} · <a href="{% url 'reviews' %}">Все отзывы</a></p>{% endif %}
+{% include "tabs.html" %}
+{% include "management-filter.html" with ratings=True placeholder="Товар, артикул, автор или текст" %}
+<div class="feedback">
+  {% for row in reviews %}
+    <article id="review-{{ row.product_id }}-{{ row.buyer_id }}" class="feedback-row">
+      <div class="identity">
+        {% include "thumbnail.html" with image=row.image %}
+        <div>
+          {% if row.archived %}<b>{{ row.name }}</b>{% else %}<a href="{% url 'edit' row.product_id %}">{{ row.name }}</a>{% endif %}
+          <small>{{ row.sku }}{% if row.archived %} · В архиве{% endif %}</small>
+        </div>
+      </div>
+      <div class="review-copy">
+        <div class="review-meta">
+          <span class="stars" aria-label="Оценка {{ row.rating }} из 5">{% for star in "12345" %}{% if forloop.counter <= row.rating %}★{% else %}<span>★</span>{% endif %}{% endfor %}</span>
+          <time>{{ row.placed|date:"d.m.Y · H:i" }}</time>
+          {% if row.hidden %}<b>Скрыт</b>{% endif %}
+        </div>
+        <p>{{ row.text }}</p>
+        {% if row.email %}<a class="byline" href="{% url 'customer' row.buyer_id %}">{{ row.email }}</a>{% else %}<small>Гость</small>{% endif %}
+      </div>
+      <form method="post" action="{% if row.hidden %}{% url 'publish' row.product_id row.buyer_id %}{% else %}{% url 'hide' row.product_id row.buyer_id %}{% endif %}{% querystring %}">
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ row.revision }}">
+        <button>{% if row.hidden %}Опубликовать{% else %}Скрыть{% endif %}</button>
+      </form>
+    </article>
+  {% empty %}
+    <div class="empty">
+      {% include "icon.html" with icon="bubble" %}
+      {% if query or rating or scope or tab != 'all' %}<h2>Отзывы не найдены</h2><a href="{% url 'reviews' %}">Сбросить фильтры</a>
+      {% else %}<h2>Отзывов пока нет</h2><p>Покупатели могут оставить оценку и отзыв в карточке товара.</p>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
