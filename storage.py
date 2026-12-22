@@ -1,13 +1,22 @@
 """Общая папка витрины и управления магазином."""
 
+import os
 import re
 import shutil
 import sqlite3
+import sys
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PySide6.QtCore import QStandardPaths
+
+def _data_root() -> Path:
+    # Общий путь для веб-панели и клиента. Для запуска панели Qt не нужен.
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support"
+    if sys.platform == "win32":
+        return Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData/Local")
+    return Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
 
 
 def _publish(source: Path, folder: Path):
@@ -22,7 +31,7 @@ def _publish(source: Path, folder: Path):
 
 def data_folder() -> Path:
     """При первом запуске перенести копию магазина v4 в отдельную папку."""
-    root = Path(QStandardPaths.writableLocation(QStandardPaths.GenericDataLocation))
+    root = _data_root()
     folder = root / "StationeryStoreV5"
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     old = root / "StationeryStore" / "store.sqlite3"

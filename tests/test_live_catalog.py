@@ -15,8 +15,7 @@ from storage import data_folder
 class SharedFolderTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
-        paths = self.enterContext(patch("storage.QStandardPaths"))
-        paths.writableLocation.return_value = str(self.root)
+        self.enterContext(patch("storage._data_root", return_value=self.root))
 
     def test_import_only_once_including_parallel_start_and_profiles(self):
         old = self.root / "StationeryStore"
